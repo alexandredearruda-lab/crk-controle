@@ -386,6 +386,8 @@ function desenharHoje(e){
   if (falhas.length) al.push(['av', `WhatsApp: ${falhas.length} sem entrega completa`, falhas.map(i => i.nome).join(', '), `<button onclick="comando('reenviar_whatsapp')">Reenviar</button>`]);
   if (!ocupado && pend.length && pend.length < DIARIAS.length) al.push(['av', 'Etapas pendentes hoje', pend.join(', '), `<button onclick="abrir('rodadas')">Ver</button>`]);
   if (!ocupado && pend.length === DIARIAS.length && new Date().getHours() >= 6) al.push(['er', 'Nenhuma etapa rodou hoje', 'Confira se o PC estava ligado às 05:00.', `<button onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">Rodar</button>`]);
+  const wc = (e.extras||{}).whatsapp_conexao;  // 03/12: conferência das 04:45
+  if (wc && wc.ok === false && hj && (wc.quando||'').slice(8,10) + '/' + (wc.quando||'').slice(5,7) === hj.slice(0,5)) al.push(['er', 'WhatsApp Web desconectado', `Conferido às ${(wc.quando||'').slice(11,16)}: ${wc.msg||''}`, '']);
   const rv = (e.extras||{}).rv || {};
   if (rv.erros) al.push(['av', `RV: ${rv.erros} erro(s) no validador`, rv.competencia || '', `<button onclick="abrir('fech')">Ver</button>`]);
   $('precisa').innerHTML = al.map(([c,b,s,btn]) => `<div class="alerta ${c}"><div class="q"><b>${esc(b)}</b><small>${esc(s)}</small></div>${btn}</div>`).join('')
