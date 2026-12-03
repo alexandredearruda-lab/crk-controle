@@ -5,27 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17493a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>CRK Controle</title>
+<title>Central CRK</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{--verde:#17493a;--verde-claro:#e8f1ed;--fundo:#f4f6f5;--texto:#14211c;--suave:#5f6f68;--borda:#e1e7e4;
-    --ok:#1f8a5b;--ok-bg:#e6f5ee;--erro:#c63d3d;--erro-bg:#fbeaea;--aviso:#b7791f;--aviso-bg:#fdf3e1;--azul:#2563a8;--azul-bg:#e8f0fa;--cinza:#eef1f0}
+  :root{--verde:#17493a;--verde-claro:#e8f1ed;--fundo:#f2f4f3;--texto:#14211c;--suave:#5f6f68;--borda:#e1e7e4;
+    --ok:#1f8a5b;--ok-bg:#e6f5ee;--erro:#c63d3d;--erro-bg:#fbeaea;--aviso:#b7791f;--aviso-bg:#fdf3e1;--azul:#2563a8;--azul-bg:#e8f0fa;--cinza:#eef1f0;--roxo:#5b4bb5;--roxo-bg:#efedff}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px}
-  header{background:var(--verde);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
-  header .l1{display:flex;align-items:center;gap:10px}
-  header h1{font-size:17px;margin:0;font-weight:600}
-  header small{color:#b9d3c8;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px}
+  header{background:var(--verde);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:700}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  .ref{background:rgba(255,255,255,.14);border-radius:99px;padding:4px 11px;font-size:12px;font-weight:600}
   .chip{margin-left:auto;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.15);white-space:nowrap}
-  .chip.on{background:#d7f3e5;color:var(--ok)} .chip.off{background:#fbeaea;color:var(--erro)} .chip.run{background:#f6c344;color:#3d2c00}
-  main{padding:14px;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:40px}
-  .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px}
-  h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);margin:0 0 10px;font-weight:700}
+  .chip.on{background:#d7f3e5;color:var(--ok)} .chip.off{background:#fbeaea;color:var(--erro)} .chip.run{background:#dbe8f8;color:var(--azul)}
+  .hbtn{background:#fff;color:var(--verde);border:none;border-radius:10px;padding:9px 16px;font-weight:600;font-size:13.5px;cursor:pointer}
+  .layout{display:flex;max-width:1400px;margin:0 auto}
+  nav.lado{flex:none;width:220px;padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:60px;align-self:flex-start}
+  nav.lado button{background:none;border:none;text-align:left;font:inherit;font-size:14px;font-weight:500;color:#3d4d46;padding:11px 14px;border-radius:10px;cursor:pointer}
+  nav.lado button.on{background:var(--verde-claro);color:var(--verde);font-weight:600}
+  nav.lado .sair{margin-top:16px;font-size:12.5px;color:var(--suave)}
+  main{flex:1;min-width:0;padding:20px 22px 40px}
+  nav.baixo{display:none}
+  @media (max-width:860px){
+    nav.lado{display:none} main{padding:14px 12px calc(90px + env(safe-area-inset-bottom))}
+    nav.baixo{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+    nav.baixo button{background:none;border:none;font:inherit;font-size:11px;font-weight:600;color:var(--suave);padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:4px}
+    nav.baixo button::before{content:"";width:22px;height:4px;border-radius:9px;background:transparent}
+    nav.baixo button.on{color:var(--verde)} nav.baixo button.on::before{background:var(--verde)}
+    header .hbtn{display:none} .grid2{grid-template-columns:1fr!important} .trilha{grid-template-columns:1fr!important}
+    .trilha .p{flex-direction:row!important;align-items:center;gap:10px!important;padding:7px 0;border-bottom:1px solid var(--cinza)}
+    .trilha .p .bar{width:10px!important;height:10px!important;border-radius:50%!important;flex:none}
+    .trilha .p .nm{flex:1} .trilha .p .inf{display:none}
+  }
+  .aba{display:none;flex-direction:column;gap:16px} .aba.on{display:flex}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px 20px}
+  h2{font-size:15px;margin:0 0 12px;font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .vivo-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .vivo-cab h1{margin:0;font-size:20px} .vivo-cab .st{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+  .vivo-cab .dir{margin-left:auto;font-size:13px;color:var(--suave)}
+  .ponto{width:8px;height:8px;border-radius:50%;display:inline-block} .pulso{animation:pulso 1s infinite}
+  @keyframes pulso{50%{opacity:.3}}
+  .trilha{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .trilha .p{display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
+  .trilha .bar{height:6px;border-radius:9px;background:#cfd8d4}
+  .trilha .nm{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trilha .stt{font-size:11.5px;font-weight:600} .trilha .inf{font-size:11px;color:var(--suave)}
+  .agora{margin-top:14px;background:var(--azul-bg);color:#1d4f86;border-radius:12px;padding:10px 14px;font-size:12.5px;display:none;font-family:Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .alerta{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;margin-bottom:8px}
+  .alerta .q{flex:1;min-width:0} .alerta b{display:block;font-size:13.5px} .alerta small{font-size:12.5px}
+  .alerta.av{background:var(--aviso-bg);color:#6b4a10} .alerta.er{background:var(--erro-bg);color:#7a1f1f} .alerta.ok{background:var(--ok-bg);color:#14532d}
+  .ent{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .ent div{border:1px solid var(--borda);border-radius:10px;padding:9px 10px;font-size:12.5px;display:flex;align-items:center;gap:8px;min-width:0}
+  .ent span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  button{font-family:inherit;font-size:14px;font-weight:600;border-radius:11px;border:1px solid var(--borda);background:#fff;color:var(--texto);padding:13px 10px;cursor:pointer}
+  button{font-family:inherit;font-size:14px;font-weight:600;border-radius:11px;border:1px solid var(--borda);background:#fff;color:var(--texto);padding:12px 10px;cursor:pointer}
   button:active{transform:scale(.98)} button:disabled{opacity:.4}
   .b-prim{background:var(--verde);color:#fff;border:none}
   .b-parar{background:var(--erro);color:#fff;border:none;grid-column:1/-1}
@@ -40,25 +77,21 @@
   .cmd{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--borda);font-size:13px}
   .cmd:last-child{border:none} .cmd .q{flex:1} .cmd .q small{display:block;color:var(--suave);font-size:12px}
   pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;margin:0;line-height:1.45}
-  .console{background:#0f1a16;color:#cfe3da;font-family:Consolas,monospace;font-size:11px;border-radius:10px;padding:10px;max-height:300px;overflow:auto}
-  details summary{cursor:pointer;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--suave);list-style:none}
-  details summary::after{content:" ▾"} details[open] summary{margin-bottom:10px}
+  .console{background:#0f1a16;color:#cfe3da;border-radius:10px;padding:10px;max-height:420px;overflow:auto}
+  .console pre{font-family:Consolas,monospace;font-size:11px}
+  details summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+  details summary::after{content:" ▾";color:var(--suave)} details[open] summary{margin-bottom:12px}
   .login{max-width:360px;margin:60px auto;padding:20px}
   .login input{width:100%;font-size:16px;padding:12px;border:1px solid var(--borda);border-radius:10px;margin:6px 0 12px}
   .msg{font-size:13px;margin-top:8px;min-height:18px}
   .aviso{background:var(--aviso-bg);color:#6b4a10;border-radius:10px;padding:10px 12px;font-size:13px}
-  .hist li{font-size:12px;color:var(--suave);padding:5px 0;border-bottom:1px solid var(--borda)} .hist{list-style:none;margin:0;padding:0}
+  .hist li{font-size:12.5px;color:var(--suave);padding:7px 0;border-bottom:1px solid var(--borda)} .hist{list-style:none;margin:0;padding:0}
   .ag{padding:10px 0;border-bottom:1px solid var(--borda)} .ag:last-child{border:none}
   .ag .l{display:flex;align-items:center;gap:8px} .ag .l b{flex:1;font-size:14px}
   .ag small{display:block;color:var(--suave);font-size:12px;margin-top:3px}
   .ag .c{display:flex;gap:8px;margin-top:8px;align-items:center}
   .ag input[type=time]{font-family:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--borda);border-radius:9px}
   .ag button{padding:7px 12px;font-size:13px}
-  .sair{background:none;border:none;color:#b9d3c8;font-size:12px;padding:4px;text-decoration:underline}
-  .abas{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
-  .abas button{background:rgba(255,255,255,.12);color:#dcebe4;border:none;padding:8px 12px;font-size:13px;border-radius:99px;white-space:nowrap}
-  .abas button.on{background:#fff;color:var(--verde)}
-  .aba{display:none;flex-direction:column;gap:14px} .aba.on{display:flex}
   textarea,select,input[type=text]{width:100%;font-family:inherit;font-size:16px;padding:10px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--texto)}
   textarea{min-height:84px;resize:vertical}
   .linha{display:flex;gap:8px;align-items:center;margin-top:10px} .linha>*{flex:1}
@@ -70,11 +103,12 @@
   .item button{padding:7px 11px;font-size:12px}
   .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px} .kv span:nth-child(odd){color:var(--suave)}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+  .vazio{color:var(--suave);font-size:13px}
 </style>
 </head>
 <body>
 <div id="telaLogin" class="login" style="display:none">
-  <h1 style="color:var(--verde)">CRK Controle</h1>
+  <h1 style="color:var(--verde)">Central CRK</h1>
   <p style="color:var(--suave)">Entre com o seu e-mail e senha do app.</p>
   <label>E-mail<input id="email" type="email" autocomplete="username"></label>
   <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
@@ -84,86 +118,114 @@
 
 <div id="telaApp" style="display:none">
   <header>
-    <div class="l1">
-      <div><small>CRK Comércio de Bebidas</small><h1>Automação dos relatórios</h1></div>
-      <span class="chip" id="chip">…</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-      <small id="visto"></small><button class="sair" onclick="sair()">sair</button>
-    </div>
-    <nav class="abas" id="abas">
-      <button data-a="inicio" class="on">Início</button><button data-a="rr">Relatórios rápidos</button>
-      <button data-a="ap">Apresentações</button><button data-a="mais">RV · Assessment</button>
-    </nav>
+    <div class="logo">C</div><h1>Central CRK</h1>
+    <span class="ref" id="refMes" style="display:none"></span>
+    <span class="chip" id="chip">…</span>
+    <button class="hbtn" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
   </header>
-  <main>
-  <div class="aba on" id="aba-inicio">
-    <div class="aviso" id="avisoOff" style="display:none">O PC não dá sinal de vida há alguns minutos (desligado, sem internet ou o ouvinte fechado). Comandos ficam na fila por até 10 min e depois expiram sem rodar.</div>
-
-    <section class="card">
-      <h2>Ações</h2>
-      <div class="acoes">
-        <button class="b-prim" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
-        <button onclick="comando('pauta')">📋 Mandar pauta</button>
-        <button onclick="comando('email')">✉️ Enviar e-mails</button>
-        <button onclick="comando('reenviar_whatsapp')">🔁 Reenviar WhatsApp</button>
-        <button class="b-parar" id="btnParar" style="display:none" onclick="comando('parar')">■ Parar rodada</button>
+  <div class="layout">
+    <nav class="lado" aria-label="Menu">
+      <button data-a="inicio" class="on">Hoje</button><button data-a="rodadas">Rodadas e histórico</button>
+      <button data-a="rel">Relatórios e apresentações</button><button data-a="fech">Fechamento do mês</button>
+      <button data-a="agenda">Agenda</button><button data-a="ajustes">Console e conta</button>
+      <button class="sair" onclick="sair()">Sair</button>
+    </nav>
+    <main>
+    <div class="aba on" id="aba-inicio">
+      <div class="aviso" id="avisoOff" style="display:none">O PC não dá sinal de vida há alguns minutos (desligado, sem internet ou o ouvinte fechado). Comandos ficam na fila por até 10 min e depois expiram sem rodar.</div>
+      <section class="card">
+        <div class="vivo-cab"><h1 id="vivoTit">Rodada de hoje</h1><span class="st" id="vivoSt"></span><span class="dir" id="vivoDir"></span></div>
+        <div class="trilha" id="trilha"></div>
+        <div class="agora" id="agora"></div>
+      </section>
+      <div class="grid2">
+        <section class="card"><h2>Precisa de você</h2><div id="precisa"></div></section>
+        <section class="card"><h2>Ações</h2>
+          <div class="acoes">
+            <button class="b-prim" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
+            <button onclick="comando('reenviar_whatsapp')">Reenviar WhatsApp</button>
+            <button onclick="comando('pauta')">Mandar pauta</button>
+            <button onclick="comando('email')">Enviar e-mails</button>
+            <button class="b-parar" id="btnParar" style="display:none" onclick="comando('parar')">■ Parar rodada</button>
+          </div>
+          <div class="msg" id="msgCmd"></div>
+        </section>
       </div>
-      <div class="msg" id="msgCmd"></div>
-    </section>
+      <section class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Leitura do dia</h2><span class="badge" style="background:var(--roxo-bg);color:var(--roxo)">Claude</span></div>
+        <pre id="leitura" class="vazio"></pre>
+        <label for="perg" style="display:block;font-size:12.5px;color:var(--suave);margin-top:14px">Perguntar ao Claude</label>
+        <div class="linha" style="margin-top:6px"><input type="text" id="perg" placeholder="ex.: por que o WhatsApp falhou hoje?" onkeydown="if(event.key==='Enter')perguntar()"><button class="b-prim" style="flex:none;padding:10px 18px" onclick="perguntar()">Perguntar</button></div>
+        <div class="res" id="pergRes"></div>
+      </section>
+      <section class="card"><h2>Entregas de hoje no WhatsApp</h2><div class="ent" id="entregas"></div></section>
+      <section class="card"><details id="detPauta"><summary>Pauta do dia</summary><pre id="pauta"></pre></details></section>
+    </div>
 
-    <section class="card"><h2>Comandos recentes</h2><div id="cmds"></div></section>
-    <section class="card"><h2>Etapas</h2><div id="etapas"></div></section>
-    <section class="card"><details id="detPauta"><summary>Pauta do dia</summary><pre id="pauta"></pre></details></section>
-    <section class="card"><h2>Agendamentos do PC</h2><div id="agendas"></div><div class="msg" id="msgAg"></div></section>
-    <section class="card"><details><summary>Últimas rodadas</summary><ul class="hist" id="hist"></ul></details></section>
-    <section class="card"><details><summary>Console do PC</summary><div class="console"><pre id="console"></pre></div></details></section>
-  </div>
+    <div class="aba" id="aba-rodadas">
+      <section class="card"><h2>Etapas</h2><div id="etapas"></div></section>
+      <section class="card"><h2>Comandos recentes</h2><div id="cmds"></div></section>
+      <section class="card"><h2>Últimas rodadas</h2><ul class="hist" id="hist"></ul></section>
+    </div>
 
-  <div class="aba" id="aba-rr">
-    <section class="card"><h2>Pedido</h2>
-      <textarea id="rrTexto" placeholder="Ex.: compradores de RGB dos últimos 3 meses que não compraram este mês, da Juliana"></textarea>
-      <div class="ex">
-        <button onclick="rrEx('compradores de RGB dos últimos 3 meses que não compraram este mês')">RGB 3 meses, sem compra no mês</button>
-        <button onclick="rrEx('comprou Heineken mês passado e não comprou este mês')">HNK mês passado, não este</button>
-        <button onclick="rrEx('quem caiu mais de 30% em RGB este mês')">Queda RGB &gt; 30%</button>
-        <button onclick="rrEx('clientes novos este mês')">Novos no mês</button>
+    <div class="aba" id="aba-rel">
+      <div class="grid2">
+      <section class="card"><h2>Relatório rápido</h2>
+        <textarea id="rrTexto" placeholder="Ex.: compradores de RGB dos últimos 3 meses que não compraram este mês, da Juliana"></textarea>
+        <div class="ex">
+          <button onclick="rrEx('compradores de RGB dos últimos 3 meses que não compraram este mês')">RGB 3 meses, sem compra no mês</button>
+          <button onclick="rrEx('comprou Heineken mês passado e não comprou este mês')">HNK mês passado, não este</button>
+          <button onclick="rrEx('quem caiu mais de 30% em RGB este mês')">Queda RGB &gt; 30%</button>
+          <button onclick="rrEx('clientes novos este mês')">Novos no mês</button>
+        </div>
+        <div class="linha"><select id="rrPara"></select></div>
+        <div class="linha"><button onclick="rrPrevia()">Prévia</button><button class="b-prim" onclick="rrGerar()">Gerar Excel</button></div>
+        <div class="res" id="rrRes"></div>
+        <p style="font-size:12px;color:var(--suave);margin:10px 0 0">O Claude ajuda a entender o pedido escrito. A prévia mostra só quantos PDVs e vendedores.</p>
+        <h2 style="margin-top:18px">Favoritos</h2><div id="rrFav"></div>
+      </section>
+      <section class="card"><h2>Deck rápido de indicadores</h2>
+        <div style="font-size:13px;color:var(--suave)">Números do Mapa Gerencial, visual CRK.</div>
+        <input type="text" id="apTit" placeholder="Título (opcional)" style="margin-top:10px">
+        <label class="chk"><input type="checkbox" id="apEnviar" checked> Mandar no meu WhatsApp</label>
+        <div class="acoes" id="apSug" style="margin-top:10px"></div>
+        <div class="res" id="apRes"></div>
+        <h2 style="margin-top:18px">Automáticas</h2><div id="apAuto"></div>
+        <h2 style="margin-top:18px">Meus modelos</h2><div id="apMod"></div>
+        <details style="margin-top:14px"><summary>Últimas geradas</summary><div id="apRec"></div></details>
+      </section>
       </div>
-      <div class="linha"><select id="rrPara"></select></div>
-      <div class="linha"><button onclick="rrPrevia()">🔎 Prévia</button><button class="b-prim" onclick="rrGerar()">📊 Gerar Excel</button></div>
-      <div class="res" id="rrRes"></div>
-      <p style="font-size:12px;color:var(--suave);margin:10px 0 0">A prévia mostra só quantos PDVs e vendedores. O Excel sai do PC direto para o WhatsApp, como os relatórios das 5h.</p>
-    </section>
-    <section class="card"><h2>Favoritos</h2><div id="rrFav"></div></section>
-  </div>
+    </div>
 
-  <div class="aba" id="aba-ap">
-    <section class="card"><h2>Deck rápido de indicadores</h2>
-      <div style="font-size:13px;color:var(--suave)">Números do Mapa Gerencial, visual CRK.</div>
-      <input type="text" id="apTit" placeholder="Título (opcional)" style="margin-top:10px">
-      <label class="chk"><input type="checkbox" id="apEnviar" checked> Mandar no meu WhatsApp</label>
-      <div class="acoes" id="apSug" style="margin-top:10px"></div>
-      <div class="res" id="apRes"></div>
-    </section>
-    <section class="card"><h2>Automáticas</h2><div id="apAuto"></div></section>
-    <section class="card"><h2>Meus modelos</h2><div id="apMod"></div></section>
-    <section class="card"><details><summary>Últimas geradas</summary><div id="apRec"></div></details></section>
-  </div>
+    <div class="aba" id="aba-fech">
+      <div class="grid2">
+      <section class="card"><h2>Remuneração Variável</h2><div id="rvSt"></div>
+        <div class="linha"><button onclick="comando('rodar',['rv'])">Atualizar e validar</button><button onclick="rvPdfs()">Gerar PDFs</button></div>
+        <div class="res" id="rvRes"></div>
+        <p style="font-size:12px;color:var(--suave);margin:10px 0 0">Mês já pago não é reatualizado. Os PDFs ficam só na pasta do PC. Valores não aparecem aqui.</p></section>
+      <section class="card"><h2>Assessment</h2><div id="asSt"></div>
+        <label class="chk"><input type="checkbox" id="asExcel"> Atualizar também as ferramentas Excel</label>
+        <div class="linha"><button class="b-prim" onclick="assessment()">Rodar Assessment do mês</button></div>
+        <div class="res" id="asRes"></div></section>
+      </div>
+      <section class="card"><h2>Resumo executivo</h2>
+        <div style="font-size:13px;color:var(--suave)">HL Total, RGB e faturamento do dia/acumulado no seu WhatsApp.</div>
+        <div class="linha" style="max-width:320px"><button class="b-prim" onclick="comando('rodar',['re'])">Mandar resumo agora</button></div></section>
+    </div>
 
-  <div class="aba" id="aba-mais">
-    <section class="card"><h2>Resumo executivo</h2>
-      <div style="font-size:13px;color:var(--suave)">HL Total, RGB e faturamento do dia/acumulado no seu WhatsApp.</div>
-      <div class="linha"><button class="b-prim" onclick="comando('rodar',['re'])">📲 Mandar resumo agora</button></div></section>
-    <section class="card"><h2>Remuneração Variável</h2><div id="rvSt"></div>
-      <div class="linha"><button onclick="comando('rodar',['rv'])">🔄 Atualizar e validar</button><button onclick="rvPdfs()">📄 Gerar PDFs</button></div>
-      <div class="res" id="rvRes"></div>
-      <p style="font-size:12px;color:var(--suave);margin:10px 0 0">Os PDFs ficam só na pasta do PC (Comissão\PDFs). Nada é enviado para ninguém. Valores não aparecem aqui.</p></section>
-    <section class="card"><h2>Assessment</h2><div id="asSt"></div>
-      <label class="chk"><input type="checkbox" id="asExcel"> Atualizar também as ferramentas Excel</label>
-      <div class="linha"><button class="b-prim" onclick="assessment()">▶ Rodar Assessment do mês</button></div>
-      <div class="res" id="asRes"></div></section>
+    <div class="aba" id="aba-agenda">
+      <section class="card"><h2>Agendamentos do PC</h2><div id="agendas"></div><div class="msg" id="msgAg"></div></section>
+    </div>
+
+    <div class="aba" id="aba-ajustes">
+      <section class="card"><h2>Console do PC</h2><div class="console"><pre id="console"></pre></div></section>
+      <section class="card"><h2>Conta</h2><div class="vazio" id="visto"></div><div class="linha" style="max-width:240px"><button onclick="sair()">Sair</button></div></section>
+    </div>
+    </main>
   </div>
-  </main>
+  <nav class="baixo" aria-label="Menu">
+    <button data-a="inicio" class="on">Hoje</button><button data-a="rodadas">Rodadas</button>
+    <button data-a="rel">Relatórios</button><button data-a="fech">Fechamento</button><button data-a="ajustes">Mais</button>
+  </nav>
 </div>
 
 <script>
@@ -178,7 +240,7 @@ const ETAPAS = [
   ['pa','Planos de Ação (PPT)'],['em','E-mail (Outlook)'],['re','Resumo executivo']];
 const NOMES = Object.fromEntries([...ETAPAS,['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -219,6 +281,7 @@ function desenhar(e){
   ocupado = !!(e && e.rodando);
   $('chip').className = 'chip ' + (!online ? 'off' : ocupado ? 'run' : 'on');
   $('chip').textContent = !online ? '● PC offline' : ocupado ? '● Rodando' : '● PC online';
+  $('chip').textContent += e ? ' · ' + segs(idade) : '';
   $('visto').textContent = e ? 'PC visto às ' + hora(e.atualizado_em) : 'PC ainda não deu sinal';
   $('avisoOff').style.display = online ? 'none' : 'block';
   $('btnParar').style.display = ocupado ? 'block' : 'none';
@@ -231,18 +294,77 @@ function desenhar(e){
       <span class="badge ${c}">${t}</span><button onclick="comando('rodar',['${id}'])">▶</button></div>`;
   }).join('');
   $('pauta').textContent = e.pauta || 'Ainda não tem pauta de hoje.';
-  $('hist').innerHTML = (e.historico||[]).map(l => `<li>${esc(l)}</li>`).join('') || '<li>Nenhuma rodada registrada.</li>';
+  $('hist').innerHTML = (e.historico||[]).slice().reverse().map(l => `<li>${esc(l).replace(/=0\b/g,'=<b style="color:var(--ok)">OK</b>').replace(/=1\b/g,'=<b style="color:var(--aviso)">falhas</b>').replace(/=2\b/g,'=<b style="color:var(--erro)">parou</b>')}</li>`).join('') || '<li>Nenhuma rodada registrada.</li>';
   $('console').textContent = (e.console||[]).join('\n');
+  desenharHoje(e);
   desenharAgendas(e.agendas || {});
   desenharExtras(e.extras);
 }
 
+
+// ------------------------------------------------ 03/12/2026: tela "Hoje" (rodada ao vivo, precisa de você, entregas)
+const DIARIAS = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['ci','CRK Intelligence'],['wa','WhatsApp'],['sc','SCRUM'],['re','Resumo Exec.'],['ri','Indicadores']];
+const COR = {ok:'var(--ok)', er:'var(--erro)', av:'var(--aviso)', az:'var(--azul)', ci:'#cfd8d4'};
+const segs = s => s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s/60) + ' min' : Math.round(s/3600) + ' h';
+const hhmm = iso => iso ? new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
+function hojeBR(){ const d = new Date(); return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0'); }
+function desenharHoje(e){
+  const run = e.rodada && !e.rodada.fim ? e.rodada.etapas : null, hj = hojeBR();
+  let nOk = 0, atual = null; const pend = [];
+  $('trilha').innerHTML = DIARIAS.map(([id,nome]) => {
+    const d = (e.etapas||{})[id] || {}, r = run && run[id];
+    let [c,t] = badgeEtapa(d, r);
+    const deHoje = (d.quando||'').startsWith(hj);
+    if (r && r.status === 'rodando') atual = nome;
+    if (!(r && ['rodando','na fila'].includes(r.status))) {
+      if (!deHoje) { c = 'ci'; t = d.quando ? 'não rodou hoje' : 'sem registro'; }
+      if (c === 'ok') nOk++; else pend.push(nome);
+    }
+    const inf = r && r.status === 'rodando' ? 'agora' : r && r.status === 'na fila' ? '' : deHoje ? (d.quando||'').slice(6) + (d.itens && d.itens.length ? ' · ' + d.itens.filter(i=>i.ok).length + '/' + d.itens.length : '') : '';
+    return `<div class="p" onclick="abrir('rodadas')"><div class="bar ${c==='az'?'pulso':''}" style="background:${COR[c]}"></div><div class="nm">${esc(nome)}</div><div class="stt" style="color:${c==='ci'?'var(--suave)':COR[c]}">${esc(t)}</div><div class="inf">${esc(inf)}</div></div>`;
+  }).join('');
+  const rod = e.rodada || {};
+  if (ocupado) {
+    $('vivoTit').textContent = 'Rodada ao vivo';
+    $('vivoSt').innerHTML = `<span class="ponto pulso" style="background:var(--azul)"></span><span style="color:var(--azul)">${esc(atual || 'em andamento')}</span>`;
+    $('vivoDir').textContent = 'começou ' + hhmm(rod.inicio || (e.rodando||{}).inicio) + ' · meta 06:00';
+  } else {
+    $('vivoTit').textContent = nOk === DIARIAS.length ? 'Tudo certo hoje' : nOk === 0 ? 'A rodada de hoje ainda não saiu' : `Hoje: ${nOk} de ${DIARIAS.length} etapas OK`;
+    $('vivoSt').innerHTML = '';
+    $('vivoDir').textContent = rod.inicio ? `última rodada ${hora(rod.inicio)} (${rod.origem || ''})` : '';
+  }
+  const lin = (e.console || []).filter(l => l.trim()).slice(-1)[0] || '';
+  $('agora').style.display = ocupado && lin ? 'block' : 'none';
+  $('agora').textContent = lin;
+  // precisa de você
+  const al = [];
+  if (!online) al.push(['er','PC sem sinal','Comandos ficam na fila por 10 min.','']);
+  const wa = (e.etapas||{}).wa || {}, waHoje = (wa.quando||'').startsWith(hj);
+  const falhas = waHoje ? (wa.itens||[]).filter(i => !i.ok) : [];
+  if (falhas.length) al.push(['av', `WhatsApp: ${falhas.length} sem entrega completa`, falhas.map(i => i.nome).join(', '), `<button onclick="comando('reenviar_whatsapp')">Reenviar</button>`]);
+  if (!ocupado && pend.length && pend.length < DIARIAS.length) al.push(['av', 'Etapas pendentes hoje', pend.join(', '), `<button onclick="abrir('rodadas')">Ver</button>`]);
+  if (!ocupado && pend.length === DIARIAS.length && new Date().getHours() >= 6) al.push(['er', 'Nenhuma etapa rodou hoje', 'Confira se o PC estava ligado às 05:00.', `<button onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">Rodar</button>`]);
+  const rv = (e.extras||{}).rv || {};
+  if (rv.erros) al.push(['av', `RV: ${rv.erros} erro(s) no validador`, rv.competencia || '', `<button onclick="abrir('fech')">Ver</button>`]);
+  $('precisa').innerHTML = al.map(([c,b,s,btn]) => `<div class="alerta ${c}"><div class="q"><b>${esc(b)}</b><small>${esc(s)}</small></div>${btn}</div>`).join('')
+    || '<div class="alerta ok"><div class="q"><b>Nada pendente</b><small>Tudo o que dependia de você está em dia.</small></div></div>';
+  // leitura do Claude e mês de referência
+  $('leitura').textContent = e.leitura || 'A leitura de hoje chega junto com o Resumo de Indicadores, no fim da rodada.';
+  $('leitura').className = e.leitura ? '' : 'vazio';
+  if (e.mes_ref) { const m = e.mes_ref === 'auto' ? 'automático' : e.mes_ref.slice(5,7) + '/' + e.mes_ref.slice(0,4); $('refMes').textContent = 'Referência: ' + m; $('refMes').style.display = ''; }
+  // entregas
+  const itens = waHoje ? (wa.itens || []) : [];
+  $('entregas').innerHTML = itens.map(i => `<div><span class="ponto" style="background:${i.ok ? 'var(--ok)' : 'var(--aviso)'};flex:none"></span><span class="t">${esc(i.nome)}</span></div>`).join('')
+    || `<span class="vazio">${wa.quando ? 'Último envio: ' + esc(wa.quando) + ' (não é de hoje).' : 'Sem envio registrado.'}</span>`;
+}
+
 // ------------------------------------------------ Fase 8: abas novas
-document.querySelectorAll('#abas button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.aba').forEach(x => x.classList.toggle('on', x.id === 'aba-' + b.dataset.a));
+function abrir(a){
+  document.querySelectorAll('nav [data-a]').forEach(x => x.classList.toggle('on', x.dataset.a === a || (a === 'agenda' && x.dataset.a === 'ajustes' && x.closest('.baixo'))));
+  document.querySelectorAll('.aba').forEach(x => x.classList.toggle('on', x.id === 'aba-' + a));
   window.scrollTo(0, 0);
-});
+}
+document.querySelectorAll('nav [data-a]').forEach(b => b.onclick = () => abrir(b.dataset.a));
 const q = s => JSON.stringify(s).replace(/"/g, '&quot;');
 let extrasDesenhado = '';
 function desenharExtras(x){
@@ -316,6 +438,25 @@ function rrFav(f){ tarefa({tipo:'rr_gerar', favorito:f, para:$('rrPara').value |
 function deck(k){ const n = (estado.extras.ap_sugestoes||{})[k];
   tarefa({tipo:'deck', sugestao:k, titulo:$('apTit').value, enviar:$('apEnviar').checked}, 'apRes', `Deck "${n}"` + ($('apEnviar').checked ? ' (vai no seu WhatsApp)' : ' (fica no PC)')); }
 function modelo(m){ tarefa({tipo:'modelo', arquivo:m, enviar:$('apEnviar').checked}, 'apRes', `Preencher "${m}" com os números de hoje` + ($('apEnviar').checked ? ' e mandar no seu WhatsApp' : '')); }
+async function perguntar(){
+  const t = $('perg').value.trim(); if (!t) return;
+  const box = $('pergRes'); box.className = 'res az'; box.style.background = 'var(--roxo-bg)'; box.style.color = 'var(--roxo)';
+  box.textContent = 'Enviado ao PC. O Claude responde em alguns segundos…';
+  const {data, error} = await sb.from('comandos').insert({acao: 'tarefa', parametros: {tipo: 'perguntar', pergunta: t}}).select('id').single();
+  if (error) { mostrar(box, false, 'Não enviado: ' + error.message); return; }
+  const id = data.id, t0 = Date.now();
+  const passo = async () => {
+    const {data: c} = await sb.from('comandos').select('status,mensagem').eq('id', id).maybeSingle();
+    if (c && !['pendente','executando'].includes(c.status)) {
+      box.className = 'res ' + (c.status === 'concluido' ? 'ok' : 'er');
+      box.style.background = c.status === 'concluido' ? 'var(--roxo-bg)' : 'var(--erro-bg)'; box.style.color = c.status === 'concluido' ? 'var(--texto)' : 'var(--erro)';
+      box.textContent = c.mensagem || c.status; return;
+    }
+    if (Date.now() - t0 > 5 * 60000) { mostrar(box, false, 'Sem resposta do PC (ele está ligado?).'); return; }
+    setTimeout(passo, 2500);
+  };
+  setTimeout(passo, 2500);
+}
 function rvPdfs(){ tarefa({tipo:'rv_pdfs'}, 'rvRes', 'Gerar os PDFs individuais da RV.\nEles ficam SÓ na pasta do PC, nada é enviado.\nSe o validador tiver erro, o PC não gera.'); }
 function assessment(){ tarefa({tipo:'assessment', excel:$('asExcel').checked}, 'asRes', 'Rodar o Assessment do mês' + ($('asExcel').checked ? ' + ferramentas Excel' : '')); }
 
