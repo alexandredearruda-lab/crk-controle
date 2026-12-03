@@ -65,6 +65,14 @@
   button{font-family:inherit;font-size:14px;font-weight:600;border-radius:11px;border:1px solid var(--borda);background:#fff;color:var(--texto);padding:12px 10px;cursor:pointer}
   button:active{transform:scale(.98)} button:disabled{opacity:.4}
   .b-prim{background:var(--verde);color:#fff;border:none}
+  .claude-box{border:1px solid var(--roxo-bg);background:linear-gradient(0deg,var(--roxo-bg),transparent);border-radius:12px;padding:12px 14px;margin:4px 0 14px}
+  .claude-box .cb-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .claude-box .cb-cab small{color:var(--suave)}
+  .claude-box .cb-linha{display:flex;gap:8px}
+  .claude-box input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--linha,#ddd);font:inherit}
+  .b-roxo{background:var(--roxo);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600}
+  .chk-claude{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0 2px;color:var(--suave)}
+  .res{white-space:pre-wrap}
   .faixa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--linha,#e5e5e5);font-size:14px}
   .faixa select{width:auto;flex:1;min-width:130px;padding:7px 10px}
   .faixa button{flex:0 0 auto}
@@ -204,6 +212,10 @@
     <div class="aba" id="aba-rel">
       <section class="card rr">
         <div class="sec-cab"><div><div class="sobre">Relatórios rápidos</div><h2 class="grande">Monte a lista em 3 toques</h2></div><span class="meta-dir" id="rrBase"></span></div>
+        <div class="claude-box">
+          <div class="cb-cab"><span class="badge" style="background:var(--roxo-bg);color:var(--roxo)">Claude</span><b>Peça do seu jeito</b><small>o Claude marca os 3 passos para você conferir</small></div>
+          <div class="cb-linha"><input id="rrPedido" placeholder="Ex.: quem comprou Amstel nos últimos 3 meses e parou, só da Juliana" onkeydown="if(event.key==='Enter')rrClaude()"><button class="b-roxo" onclick="rrClaude()">Montar</button></div>
+        </div>
         <div class="passo"><span class="pn">1</span>O que você quer?</div>
         <div class="tiles" id="rrTipos"></div>
         <div class="passo"><span class="pn">2</span>De qual produto?</div>
@@ -214,12 +226,9 @@
         <div class="chips" id="rrPer" style="margin-top:8px"></div>
         <div class="frase" id="rrFrase"></div>
         <div class="linha"><select id="rrPara"></select></div>
+        <label class="chk-claude"><input type="checkbox" id="rrLeitura" checked> Incluir a leitura do Claude (onde a lista se concentra e por onde começar)</label>
         <div class="linha"><button onclick="rrPreviaM()">Prévia (quantos PDVs)</button><button class="b-prim" onclick="rrGerarM()">Gerar Excel</button></div>
         <div class="res" id="rrRes"></div>
-        <details class="livre"><summary>Ou escreva do seu jeito <span class="badge" style="background:var(--roxo-bg);color:var(--roxo)">Claude</span></summary>
-          <textarea id="rrTexto" placeholder="Ex.: quem comprou RGB nos últimos 3 meses e não comprou este mês, da Juliana"></textarea>
-          <div class="linha"><button onclick="rrPrevia()">Prévia</button><button class="b-prim" onclick="rrGerar()">Gerar Excel</button></div>
-        </details>
         <div class="fav-cab">Favoritos</div><div id="rrFav"></div>
       </section>
 
@@ -282,7 +291,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -450,11 +459,11 @@ function desenharExtras(x){
 }
 
 // pedido ao PC e espera o resultado (o PC devolve só um texto curto)
-async function tarefa(parametros, caixa, aviso){
+async function tarefa(parametros, caixa, aviso, aoTerminar, semConfirmar){
   let txt = aviso || TAREFA[parametros.tipo];
   if (!online) txt += '\n\nATENÇÃO: o PC está offline. O pedido expira em 10 min se ele não voltar.';
   if (ocupado) txt += '\n\nTem rodada em andamento: o PC vai recusar.';
-  if (!confirm(txt + '\n\nConfirmar?')) return;
+  if (!semConfirmar && !confirm(txt + '\n\nConfirmar?')) return;
   const box = $(caixa);
   box.className = 'res az'; box.style.background = 'var(--azul-bg)'; box.style.color = 'var(--azul)';
   box.textContent = 'Enviado. Aguardando o PC…';
@@ -464,7 +473,10 @@ async function tarefa(parametros, caixa, aviso){
   const id = data.id, t0 = Date.now();
   const passo = async () => {
     const {data: c} = await sb.from('comandos').select('status,mensagem').eq('id', id).maybeSingle();
-    if (c && !['pendente','executando'].includes(c.status)) return mostrar(box, c.status === 'concluido', c.mensagem || c.status);
+    if (c && !['pendente','executando'].includes(c.status)) {
+      if (aoTerminar) { const t = aoTerminar(c.status === 'concluido', c.mensagem || c.status); if (t === null) return; return mostrar(box, c.status === 'concluido', t); }
+      return mostrar(box, c.status === 'concluido', c.mensagem || c.status);
+    }
     if (c) box.textContent = c.status === 'executando' ? 'O PC está fazendo…' : 'Na fila do PC…';
     if (Date.now() - t0 > 12 * 60000) return mostrar(box, false, 'Sem resposta do PC. Veja em Comandos recentes.');
     setTimeout(passo, 3000);
@@ -483,7 +495,8 @@ const RR_NOMES = {perdidos:['Pararam de comprar','compraram no período e não n
   nao_comprou:['Ainda não compraram','carteira sem compra neste mês'], queda:['Caíram de volume','neste mês x média do período'],
   novos:['Novos compradores','compraram agora, não antes'], cruzado:['Compra A, não B','oportunidade de mix'], maiores:['Maiores compradores','ranking de HL']};
 const RR_SEG_TOPO = ['TT','RGB','HNK','Amstel','Chopp','Premium','MainStream','Craft','HNK 600','RGB Premium'];
-function rrSet(k, v){ if (k === 'supervisores') { const a = RRM.supervisores; RRM.supervisores = v === null ? [] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } else RRM[k] = v; desenharRR(); }
+let RRTXT = null;  // pedido do Claude com filtros que os botões não mostram (vendedor, cidade, canal)
+function rrSet(k, v){ RRTXT = null; if (k === 'supervisores') { const a = RRM.supervisores; RRM.supervisores = v === null ? [] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } else RRM[k] = v; desenharRR(); }
 function chipsSeg(lista, campo){
   const topo = RR_SEG_TOPO.filter(x => lista.includes(x)), resto = lista.filter(x => !topo.includes(x)), atual = RRM[campo];
   return topo.map(sg => `<button class="${atual === sg ? 'on' : ''}" onclick='rrSet("${campo}", ${JSON.stringify(sg)})'>${sg === 'TT' ? 'Qualquer produto' : esc(sg)}</button>`).join('') +
@@ -512,12 +525,27 @@ function desenharRR(){
   $('rrFrase').innerHTML = (F[RRM.receita] || '') + esc(quem);
 }
 function rrParams(){ return {receita:RRM.receita, segmento:RRM.segmento, segmento_b:RRM.segmento_b, supervisores:RRM.supervisores, meses_base:RRM.meses_base}; }
-function rrPreviaM(){ tarefa({tipo:'rr_previa', params:rrParams()}, 'rrRes', 'Prévia: ' + $('rrFrase').textContent); }
-function rrGerarM(){ tarefa({tipo:'rr_gerar', params:rrParams(), para:$('rrPara').value || null}, 'rrRes', 'Gerar o Excel: ' + $('rrFrase').textContent + '\nE mandar ' + paraTxt()); }
-function rrEx(t){ $('rrTexto').value = t; $('rrTexto').focus(); }
-function rrPrevia(){ tarefa({tipo:'rr_previa', texto:$('rrTexto').value}, 'rrRes', 'Prévia do relatório (só a contagem)'); }
+function rrClaude(){
+  const t = $('rrPedido').value.trim();
+  if (t.length < 5) { $('rrPedido').focus(); return; }
+  tarefa({tipo:'rr_entender', texto:t}, 'rrRes', 'Pedir ao Claude para montar: ' + t, (ok, msg) => {
+    if (!ok) return 'Não entendi o pedido: ' + msg;
+    let j; try { j = JSON.parse(msg); } catch (e) { return msg; }
+    RRM.receita = j.receita; RRM.segmento = j.segmento || 'TT'; RRM.segmento_b = j.segmento_b || null;
+    RRM.supervisores = (j.supervisores || []).map(String); RRM.meses_base = [1,3,6].includes(j.meses_base) ? j.meses_base : 3;
+    desenharRR();
+    RRTXT = Object.keys(j.fora_da_tela || {}).length ? t : null;
+    let out = `Montei: ${j.descricao}\n→ ${j.total} PDVs. Confira os passos abaixo e clique em Gerar Excel.`;
+    const fora = Object.entries(j.fora_da_tela || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`);
+    if (fora.length) out += `\nTambém vale: ${fora.join(' · ')} (os botões não mostram, mas a prévia e o Excel usam). Se mexer nos botões, isso sai.`;
+    if ((j.notas || []).length) out += '\n' + j.notas.join(' · ');
+    return out;
+  }, true);
+}
+function rrPreviaM(){ tarefa(RRTXT ? {tipo:'rr_previa', texto:RRTXT} : {tipo:'rr_previa', params:rrParams()}, 'rrRes', 'Prévia: ' + $('rrFrase').textContent); }
+function rrGerarM(){ const an = $('rrLeitura').checked; tarefa({tipo:'rr_gerar', ...(RRTXT ? {texto:RRTXT} : {params:rrParams()}), analise:an, para:$('rrPara').value || null}, 'rrRes', 'Gerar o Excel: ' + $('rrFrase').textContent + (an ? '\nCom a leitura do Claude' : '') + '\nE mandar ' + paraTxt()); }
+function rrEx(t){ $('rrPedido').value = t; $('rrPedido').focus(); }
 function paraTxt(){ const p = $('rrPara').value; return p === 'eu' ? 'no seu WhatsApp' : p ? 'para ' + p : 'só salvo no PC'; }
-function rrGerar(){ tarefa({tipo:'rr_gerar', texto:$('rrTexto').value, para:$('rrPara').value || null}, 'rrRes', 'Gerar o Excel e mandar ' + paraTxt()); }
 function rrFav(f){ tarefa({tipo:'rr_gerar', favorito:f, para:$('rrPara').value || null}, 'rrRes', `Favorito "${f}": gerar e mandar ` + paraTxt()); }
 function deck(k){ const n = (estado.extras.ap_sugestoes||{})[k];
   tarefa({tipo:'deck', sugestao:k, titulo:$('apTit').value, enviar:$('apEnviar').checked}, 'apRes', `Deck "${n}"` + ($('apEnviar').checked ? ' (vai no seu WhatsApp)' : ' (fica no PC)')); }
