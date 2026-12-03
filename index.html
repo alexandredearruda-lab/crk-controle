@@ -104,6 +104,32 @@
   .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px} .kv span:nth-child(odd){color:var(--suave)}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
   .vazio{color:var(--suave);font-size:13px}
+  .sec-cab{display:flex;align-items:flex-end;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  .sobre{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--verde)}
+  h2.grande{font-size:19px;margin:2px 0 0}
+  .meta-dir{margin-left:auto;font-size:12px;color:var(--suave)}
+  .passo{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:16px 0 8px}
+  .passo.sub{font-weight:500;color:var(--suave);margin-top:10px}
+  .pn{width:22px;height:22px;border-radius:50%;background:var(--verde);color:#fff;font-size:12px;display:grid;place-items:center}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .tile{text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--borda);background:#fff;font-weight:600;font-size:13.5px;display:flex;flex-direction:column;gap:3px}
+  .tile small{font-weight:400;font-size:11.5px;color:var(--suave);line-height:1.35}
+  .tile.on{border-color:var(--verde);background:var(--verde-claro);box-shadow:inset 0 0 0 1px var(--verde)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chips button{padding:7px 13px;border-radius:99px;font-size:13px;font-weight:600;background:#fff}
+  .chips button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .chips select{width:auto;font-size:13px;padding:7px 10px;border-radius:99px}
+  .frase{margin-top:16px;background:var(--fundo);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .frase b{color:var(--verde)}
+  details.livre{margin-top:16px;border-top:1px solid var(--borda);padding-top:12px}
+  details.livre summary{font-size:13.5px}
+  .fav-cab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:18px 0 4px}
+  .decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+  .deck{text-align:left;border-radius:14px;border:1px solid var(--borda);background:#fff;padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .deck .faixa{height:6px;background:var(--verde)}
+  .deck .cx{padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+  .deck b{font-size:14px} .deck small{font-weight:400;font-size:12px;color:var(--suave);line-height:1.4}
+  .deck .rod{font-size:12px;font-weight:600;color:var(--verde);margin-top:4px}
 </style>
 </head>
 <body>
@@ -168,32 +194,37 @@
     </div>
 
     <div class="aba" id="aba-rel">
-      <div class="grid2">
-      <section class="card"><h2>Relatório rápido</h2>
-        <textarea id="rrTexto" placeholder="Ex.: compradores de RGB dos últimos 3 meses que não compraram este mês, da Juliana"></textarea>
-        <div class="ex">
-          <button onclick="rrEx('compradores de RGB dos últimos 3 meses que não compraram este mês')">RGB 3 meses, sem compra no mês</button>
-          <button onclick="rrEx('comprou Heineken mês passado e não comprou este mês')">HNK mês passado, não este</button>
-          <button onclick="rrEx('quem caiu mais de 30% em RGB este mês')">Queda RGB &gt; 30%</button>
-          <button onclick="rrEx('clientes novos este mês')">Novos no mês</button>
-        </div>
+      <section class="card rr">
+        <div class="sec-cab"><div><div class="sobre">Relatórios rápidos</div><h2 class="grande">Monte a lista em 3 toques</h2></div><span class="meta-dir" id="rrBase"></span></div>
+        <div class="passo"><span class="pn">1</span>O que você quer?</div>
+        <div class="tiles" id="rrTipos"></div>
+        <div class="passo"><span class="pn">2</span>De qual produto?</div>
+        <div class="chips" id="rrSegs"></div>
+        <div id="rrSegBBox" style="display:none"><div class="passo sub">…e que NÃO comprou</div><div class="chips" id="rrSegsB"></div></div>
+        <div class="passo"><span class="pn">3</span>De quem e de quando?</div>
+        <div class="chips" id="rrSups"></div>
+        <div class="chips" id="rrPer" style="margin-top:8px"></div>
+        <div class="frase" id="rrFrase"></div>
         <div class="linha"><select id="rrPara"></select></div>
-        <div class="linha"><button onclick="rrPrevia()">Prévia</button><button class="b-prim" onclick="rrGerar()">Gerar Excel</button></div>
+        <div class="linha"><button onclick="rrPreviaM()">Prévia (quantos PDVs)</button><button class="b-prim" onclick="rrGerarM()">Gerar Excel</button></div>
         <div class="res" id="rrRes"></div>
-        <p style="font-size:12px;color:var(--suave);margin:10px 0 0">O Claude ajuda a entender o pedido escrito. A prévia mostra só quantos PDVs e vendedores.</p>
-        <h2 style="margin-top:18px">Favoritos</h2><div id="rrFav"></div>
+        <details class="livre"><summary>Ou escreva do seu jeito <span class="badge" style="background:var(--roxo-bg);color:var(--roxo)">Claude</span></summary>
+          <textarea id="rrTexto" placeholder="Ex.: quem comprou RGB nos últimos 3 meses e não comprou este mês, da Juliana"></textarea>
+          <div class="linha"><button onclick="rrPrevia()">Prévia</button><button class="b-prim" onclick="rrGerar()">Gerar Excel</button></div>
+        </details>
+        <div class="fav-cab">Favoritos</div><div id="rrFav"></div>
       </section>
-      <section class="card"><h2>Deck rápido de indicadores</h2>
-        <div style="font-size:13px;color:var(--suave)">Números do Mapa Gerencial, visual CRK.</div>
-        <input type="text" id="apTit" placeholder="Título (opcional)" style="margin-top:10px">
+
+      <section class="card">
+        <div class="sec-cab"><div><div class="sobre">Apresentações</div><h2 class="grande">Decks com os números de hoje</h2></div></div>
+        <div class="decks" id="apSug"></div>
+        <div class="linha" style="margin-top:12px"><input type="text" id="apTit" placeholder="Título do deck (opcional)"></div>
         <label class="chk"><input type="checkbox" id="apEnviar" checked> Mandar no meu WhatsApp</label>
-        <div class="acoes" id="apSug" style="margin-top:10px"></div>
         <div class="res" id="apRes"></div>
-        <h2 style="margin-top:18px">Automáticas</h2><div id="apAuto"></div>
-        <h2 style="margin-top:18px">Meus modelos</h2><div id="apMod"></div>
-        <details style="margin-top:14px"><summary>Últimas geradas</summary><div id="apRec"></div></details>
+        <div class="fav-cab" style="margin-top:18px">Do mês</div><div id="apAuto"></div>
+        <div class="fav-cab" style="margin-top:14px">Meus modelos</div><div id="apMod"></div>
+        <details style="margin-top:12px"><summary style="font-size:13px">Últimas geradas</summary><div id="apRec"></div></details>
       </section>
-      </div>
     </div>
 
     <div class="aba" id="aba-fech">
@@ -384,7 +415,9 @@ function desenharExtras(x){
   $('rrPara').dataset.ok = '1';
   $('rrFav').innerHTML = (x.rr_favoritos||[]).map(f => `<div class="item"><div class="q">⭐ ${esc(f)}</div><button onclick="rrFav(${q(f)})">Gerar</button></div>`).join('')
     || '<div style="color:var(--suave);font-size:13px">Nenhum favorito. Salve pelo painel do PC (Relatórios Rápidos ▸ ☆ Favoritar).</div>';
-  $('apSug').innerHTML = Object.entries(x.ap_sugestoes||{}).map(([k,n]) => `<button onclick="deck('${k}')">🎞 ${esc(n)}</button>`).join('');
+  const info = x.ap_sug_info || {}, CORD = {volume:'#17493a', matinal:'#2563a8', cobertura:'#b7791f', diretoria:'#5b4bb5'};
+  $('apSug').innerHTML = Object.entries(x.ap_sugestoes||{}).map(([k,n]) => `<button class="deck" onclick="deck('${k}')"><span class="faixa" style="background:${CORD[k]||'var(--verde)'}"></span><span class="cx"><b>${esc(n)}</b><small>${esc((info[k]||{}).porque||'')}</small><span class="rod">${(info[k]||{}).n ? info[k].n + ' indicadores · ' : ''}Gerar →</span></span></button>`).join('');
+  RRMETA = x.rr_meta || null; desenharRR();
   $('apAuto').innerHTML = (x.ap_automaticas||[]).map(a => `<div class="item"><div class="q"><b>${esc(a.nome)}</b><small>${esc(a.mes)}${a.ultimo ? ' · último ' + esc(a.ultimo) : ''}</small></div><button onclick="comando('rodar',['${a.id}'])">▶</button></div>`).join('')
     || `<div style="color:var(--suave);font-size:13px">${esc(x.ap_erro || 'Nada.')}</div>`;
   $('apMod').innerHTML = (x.ap_modelos||[]).map(m => `<div class="item"><div class="q">${esc(m)}</div><button onclick="modelo(${q(m)})">Preencher</button></div>`).join('')
@@ -430,6 +463,44 @@ function mostrar(box, ok, msg){
   box.style.background = ok ? 'var(--ok-bg)' : 'var(--erro-bg)'; box.style.color = ok ? '#14532d' : 'var(--erro)';
   box.textContent = (ok ? '✔ ' : '✖ ') + msg; atualizar();
 }
+// ---------- 03/12/2026: Relatório Rápido montado por botões (listas reais do PC)
+let RRMETA = null;
+const RRM = {receita:'perdidos', segmento:'RGB', segmento_b:null, supervisores:[], meses_base:3};
+const RR_NOMES = {perdidos:['Pararam de comprar','compraram no período e não neste mês'], compradores:['Quem comprou','compradores do produto no período'],
+  nao_comprou:['Ainda não compraram','carteira sem compra neste mês'], queda:['Caíram de volume','neste mês x média do período'],
+  novos:['Novos compradores','compraram agora, não antes'], cruzado:['Compra A, não B','oportunidade de mix'], maiores:['Maiores compradores','ranking de HL']};
+const RR_SEG_TOPO = ['TT','RGB','HNK','Amstel','Chopp','Premium','MainStream','Craft','HNK 600','RGB Premium'];
+function rrSet(k, v){ if (k === 'supervisores') { const a = RRM.supervisores; RRM.supervisores = v === null ? [] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } else RRM[k] = v; desenharRR(); }
+function chipsSeg(lista, campo){
+  const topo = RR_SEG_TOPO.filter(x => lista.includes(x)), resto = lista.filter(x => !topo.includes(x)), atual = RRM[campo];
+  return topo.map(sg => `<button class="${atual === sg ? 'on' : ''}" onclick='rrSet("${campo}", ${JSON.stringify(sg)})'>${sg === 'TT' ? 'Qualquer produto' : esc(sg)}</button>`).join('') +
+    `<select onchange='rrSet("${campo}", this.value || null)'><option value="">${resto.includes(atual) ? '' : 'Outros…'}</option>${resto.map(sg => `<option ${atual === sg ? 'selected' : ''} value="${esc(sg)}">${esc(sg)}</option>`).join('')}</select>`;
+}
+function desenharRR(){
+  const m = RRMETA;
+  if (!m || m.erro) { $('rrTipos').innerHTML = `<span class="vazio">${esc(m && m.erro ? 'Base dos relatórios: ' + m.erro : 'Esperando as listas do PC (até 5 min depois de ele ligar).')}</span>`; return; }
+  const meses = (m.meses || []).map(x => x.nome);
+  $('rrBase').textContent = 'base de ' + (m.base_em || '?') + (meses.length ? ' · meses: ' + meses.join(', ') : '');
+  $('rrTipos').innerHTML = Object.keys(m.receitas || RR_NOMES).map(k => `<button class="tile ${RRM.receita === k ? 'on' : ''}" onclick="rrSet('receita','${k}')">${esc((RR_NOMES[k]||[k])[0])}<small>${esc((RR_NOMES[k]||['',''])[1])}</small></button>`).join('');
+  $('rrSegs').innerHTML = chipsSeg(m.segmentos || [], 'segmento');
+  $('rrSegBBox').style.display = RRM.receita === 'cruzado' ? '' : 'none';
+  if (RRM.receita === 'cruzado') $('rrSegsB').innerHTML = chipsSeg((m.segmentos || []).filter(x => x !== 'TT'), 'segmento_b');
+  $('rrSups').innerHTML = `<button class="${RRM.supervisores.length ? '' : 'on'}" onclick="rrSet('supervisores', null)">Todos os supervisores</button>` +
+    (m.supervisores || []).map(sp => `<button class="${RRM.supervisores.includes(sp.valor) ? 'on' : ''}" onclick="rrSet('supervisores','${esc(sp.valor)}')">${esc(sp.nome)}</button>`).join('');
+  const usaPer = !['nao_comprou'].includes(RRM.receita);
+  $('rrPer').style.display = usaPer ? '' : 'none';
+  $('rrPer').innerHTML = [[1,'Último mês'],[3,'Últimos 3 meses'],[6,'Últimos 6 meses']].map(([n,t]) => `<button class="${RRM.meses_base === n ? 'on' : ''}" onclick="rrSet('meses_base', ${n})">${t}</button>`).join('');
+  const seg = RRM.segmento === 'TT' ? 'qualquer produto' : RRM.segmento, per = RRM.meses_base === 1 ? 'no último mês' : `nos últimos ${RRM.meses_base} meses`;
+  const quem = RRM.supervisores.length ? ' · supervisor ' + RRM.supervisores.map(v => ((m.supervisores||[]).find(x => x.valor === v) || {nome:v}).nome).join(', ') : ' · todos os supervisores';
+  const F = {perdidos:`Clientes que compraram <b>${esc(seg)}</b> ${per} e <b>não compraram neste mês</b>`, compradores:`Clientes que compraram <b>${esc(seg)}</b> ${per}`,
+    nao_comprou:`Carteira que <b>ainda não comprou ${esc(seg)}</b> neste mês`, queda:`Clientes com <b>queda de ${esc(seg)}</b> neste mês x média ${per}`,
+    novos:`<b>Novos compradores</b> de ${esc(seg)} (compraram agora e não ${per})`, cruzado:`Compraram <b>${esc(seg)}</b> e <b>não compraram ${esc(RRM.segmento_b || '…')}</b> ${per}`,
+    maiores:`<b>Maiores compradores</b> de ${esc(seg)} ${per}`};
+  $('rrFrase').innerHTML = (F[RRM.receita] || '') + esc(quem);
+}
+function rrParams(){ return {receita:RRM.receita, segmento:RRM.segmento, segmento_b:RRM.segmento_b, supervisores:RRM.supervisores, meses_base:RRM.meses_base}; }
+function rrPreviaM(){ tarefa({tipo:'rr_previa', params:rrParams()}, 'rrRes', 'Prévia: ' + $('rrFrase').textContent); }
+function rrGerarM(){ tarefa({tipo:'rr_gerar', params:rrParams(), para:$('rrPara').value || null}, 'rrRes', 'Gerar o Excel: ' + $('rrFrase').textContent + '\nE mandar ' + paraTxt()); }
 function rrEx(t){ $('rrTexto').value = t; $('rrTexto').focus(); }
 function rrPrevia(){ tarefa({tipo:'rr_previa', texto:$('rrTexto').value}, 'rrRes', 'Prévia do relatório (só a contagem)'); }
 function paraTxt(){ const p = $('rrPara').value; return p === 'eu' ? 'no seu WhatsApp' : p ? 'para ' + p : 'só salvo no PC'; }
