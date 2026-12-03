@@ -65,6 +65,9 @@
   button{font-family:inherit;font-size:14px;font-weight:600;border-radius:11px;border:1px solid var(--borda);background:#fff;color:var(--texto);padding:12px 10px;cursor:pointer}
   button:active{transform:scale(.98)} button:disabled{opacity:.4}
   .b-prim{background:var(--verde);color:#fff;border:none}
+  .faixa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--linha,#e5e5e5);font-size:14px}
+  .faixa select{width:auto;flex:1;min-width:130px;padding:7px 10px}
+  .faixa button{flex:0 0 auto}
   .b-parar{background:var(--erro);color:#fff;border:none;grid-column:1/-1}
   .etapa{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--borda)}
   .etapa:last-child{border:none}
@@ -174,6 +177,11 @@
             <button onclick="comando('email')">Enviar e-mails</button>
             <button class="b-parar" id="btnParar" style="display:none" onclick="comando('parar')">■ Parar rodada</button>
           </div>
+          <div class="faixa">
+            <span>Rodar de</span><select id="faixaDe"></select>
+            <span>até</span><select id="faixaAte"></select>
+            <button class="b-prim" onclick="rodarFaixa()">▶ Rodar</button>
+          </div>
           <div class="msg" id="msgCmd"></div>
         </section>
       </div>
@@ -269,7 +277,10 @@ const ETAPAS = [
   ['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['ci','CRK Intelligence'],['wa','WhatsApp'],
   ['sc','SCRUM Forms'],['rt','Rotas Forms'],['gr','Roteiro de Rotas'],['ap','Governança (PPT)'],
   ['pa','Planos de Ação (PPT)'],['em','E-mail (Outlook)'],['re','Resumo executivo']];
-const NOMES = Object.fromEntries([...ETAPAS,['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
+// 03/12: sequência da rodada diária, na ordem do orquestrador (para "Rodar de … até …").
+const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['ci','CRK Intelligence'],['wa','WhatsApp'],
+  ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
+const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
 const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
@@ -595,6 +606,20 @@ async function atualizar(){
   desenhar(e); desenharCmds(c);
 }
 
+function montarFaixa(){
+  const op = CADEIA.map(([id,n],i) => `<option value="${i}">${i+1}. ${esc(n)}</option>`).join('');
+  $('faixaDe').innerHTML = op; $('faixaAte').innerHTML = op;
+  $('faixaDe').value = '0'; $('faixaAte').value = String(CADEIA.length - 1);
+  $('faixaDe').onchange = () => { if (+$('faixaAte').value < +$('faixaDe').value) $('faixaAte').value = $('faixaDe').value; };
+  $('faixaAte').onchange = () => { if (+$('faixaAte').value < +$('faixaDe').value) $('faixaDe').value = $('faixaAte').value; };
+}
+
+function rodarFaixa(){
+  const de = +$('faixaDe').value, ate = +$('faixaAte').value;
+  if (ate < de) { $('msgCmd').textContent = 'O "até" precisa vir depois do "de".'; $('msgCmd').style.color = 'var(--erro)'; return; }
+  comando('rodar', CADEIA.slice(de, ate + 1).map(x => x[0]));
+}
+
 async function comando(acao, etapas){
   let texto = ACAO[acao] + (etapas ? ': ' + etapas.map(x=>NOMES[x]||x).join(' → ') : '');
   if (acao === 'email') texto += '\n\nVai ENVIAR os e-mails de verdade (o que já foi hoje não repete).';
@@ -609,6 +634,7 @@ async function comando(acao, etapas){
 }
 
 sb.auth.onAuthStateChange(() => {});
+montarFaixa();
 iniciar();
 setInterval(() => { if ($('telaApp').style.display === 'block' && !document.hidden) atualizar(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('telaApp').style.display === 'block') atualizar(); });
