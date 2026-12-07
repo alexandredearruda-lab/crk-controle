@@ -141,6 +141,36 @@
   .deck .cx{padding:12px 14px;display:flex;flex-direction:column;gap:5px}
   .deck b{font-size:14px} .deck small{font-weight:400;font-size:12px;color:var(--suave);line-height:1.4}
   .deck .rod{font-size:12px;font-weight:600;color:var(--verde);margin-top:4px}
+  /* 06/12/2026: aba Rodar (de … até …) e aba Erros da atualização */
+  .rd-sel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rd-sel label{font-size:12.5px;color:var(--suave);font-weight:600;display:flex;flex-direction:column;gap:6px}
+  .rd-lista{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+  .rd-et{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--borda);border-radius:12px;cursor:pointer;font-size:14px}
+  .rd-et.on{border-color:var(--verde);background:var(--verde-claro)}
+  .rd-et input{width:18px;height:18px;accent-color:var(--verde);flex:none}
+  .rd-et .n{width:24px;height:24px;border-radius:7px;background:#fff;border:1px solid var(--borda);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .rd-et .t{flex:1;min-width:0} .rd-et small{display:block;color:var(--suave);font-size:12px}
+  .rd-res{margin-top:14px;background:var(--fundo);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .rd-res b{color:var(--verde)}
+  .rd-atalhos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .rd-atalhos button{padding:7px 12px;font-size:12.5px;border-radius:99px;background:var(--verde-claro);border:none;color:var(--verde)}
+  .at-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .at-cab h1{margin:0;font-size:20px} .at-cab .dir{margin-left:auto;font-size:13px;color:var(--suave)}
+  .at-num{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .at-num div{border-radius:12px;padding:10px 12px;background:var(--fundo)} .at-num b{display:block;font-size:22px} .at-num span{font-size:12px;color:var(--suave)}
+  .at-err{border:1px solid #f1c9c9;background:#fff;border-left:5px solid var(--erro);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .at-err.pul{border-color:#f0dcb5;border-left-color:var(--aviso)}
+  .at-err .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .at-err .l1 b{font-size:15px;flex:1;min-width:0}
+  .at-err .arq{font-size:12px;color:var(--suave);margin-top:2px;word-break:break-word}
+  .at-err .oq{margin-top:8px;font-size:13.5px} .at-err .fz{margin-top:6px;font-size:13.5px;color:#14532d;background:var(--ok-bg);border-radius:8px;padding:7px 10px}
+  .at-err details{margin-top:8px} .at-err details summary{font-size:12.5px;color:var(--suave);font-weight:600}
+  .at-err code{display:block;font-family:Consolas,monospace;font-size:11.5px;background:var(--fundo);border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-word}
+  .at-ok{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+  .at-ok div{font-size:12.5px;border:1px solid var(--borda);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+  .at-ok div span.t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .at-ok small{color:var(--suave)}
+  .at-av{font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--borda)} .at-av:last-child{border:none}
+  .at-av span{color:var(--suave);font-family:Consolas,monospace;font-size:11.5px;margin-right:6px}
+  @media (max-width:860px){ nav.baixo{grid-template-columns:repeat(7,1fr)!important} nav.baixo button{font-size:10.5px!important} .at-num{grid-template-columns:repeat(2,1fr)} .rd-sel{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -162,7 +192,8 @@
   </header>
   <div class="layout">
     <nav class="lado" aria-label="Menu">
-      <button data-a="inicio" class="on">Hoje</button><button data-a="rodadas">Rodadas e histórico</button>
+      <button data-a="inicio" class="on">Hoje</button><button data-a="rodar">Rodar (de … até …)</button>
+      <button data-a="erros">Erros da atualização</button><button data-a="rodadas">Rodadas e histórico</button>
       <button data-a="rel">Relatórios e apresentações</button><button data-a="fech">Fechamento do mês</button>
       <button data-a="agenda">Agenda</button><button data-a="ajustes">Console e conta</button>
       <button class="sair" onclick="sair()">Sair</button>
@@ -186,9 +217,8 @@
             <button class="b-parar" id="btnParar" style="display:none" onclick="comando('parar')">■ Parar rodada</button>
           </div>
           <div class="faixa">
-            <span>Rodar de</span><select id="faixaDe"></select>
-            <span>até</span><select id="faixaAte"></select>
-            <button class="b-prim" onclick="rodarFaixa()">▶ Rodar</button>
+            <button style="flex:1" onclick="abrir('rodar')">Escolher de onde até onde rodar →</button>
+            <button style="flex:1" onclick="abrir('erros')">Ver erros da atualização →</button>
           </div>
           <div class="msg" id="msgCmd"></div>
         </section>
@@ -201,6 +231,44 @@
       </section>
       <section class="card"><h2>Entregas de hoje no WhatsApp</h2><div class="ent" id="entregas"></div></section>
       <section class="card"><details id="detPauta"><summary>Pauta do dia</summary><pre id="pauta"></pre></details></section>
+    </div>
+
+    <!-- 06/12/2026: aba Rodar (de … até …) -->
+    <div class="aba" id="aba-rodar">
+      <section class="card">
+        <div class="sec-cab"><div><div class="sobre">Rodada sob medida</div><h2 class="grande">Escolha de onde até onde rodar</h2></div></div>
+        <div class="rd-atalhos">
+          <button onclick="rdFaixa('bi','ri')">Tudo (BI → Indicadores)</button>
+          <button onclick="rdFaixa('mc','ri')">Do MasterCross em diante</button>
+          <button onclick="rdFaixa('at','ri')">Do Atualizador em diante</button>
+          <button onclick="rdFaixa('ci','ri')">Só as entregas (CI em diante)</button>
+          <button onclick="rdFaixa('at','at')">Só o Atualizador</button>
+        </div>
+        <div class="rd-sel">
+          <label>Começar em<select id="rdDe" onchange="rdSel('de')"></select></label>
+          <label>Terminar em<select id="rdAte" onchange="rdSel('ate')"></select></label>
+        </div>
+        <div class="rd-lista" id="rdLista"></div>
+        <div class="rd-res" id="rdRes"></div>
+        <div class="linha"><button class="b-prim" onclick="rdRodar()">▶ Rodar as etapas marcadas</button></div>
+        <div class="msg" id="msgRd"></div>
+        <p style="font-size:12px;color:var(--suave);margin:10px 0 0">As etapas rodam sempre na ordem da lista. Desmarque uma etapa do meio para pular só ela. As travas continuam valendo: se o MasterCross falhar, o Atualizador não roda; se o Atualizador falhar, nada depois dele roda.</p>
+      </section>
+    </div>
+
+    <!-- 06/12/2026: aba Erros da atualização -->
+    <div class="aba" id="aba-erros">
+      <section class="card">
+        <div class="at-cab"><h1 id="atTit">Atualização dos relatórios</h1><span class="badge" id="atBadge"></span><span class="dir" id="atDir"></span></div>
+        <div class="at-num" id="atNum"></div>
+        <div class="agora" id="atAgora"></div>
+        <div class="linha" id="atBtns"></div>
+        <div class="msg" id="msgAt"></div>
+      </section>
+      <section class="card"><h2 id="atErrTit">Relatórios com erro</h2><div id="atErros"></div></section>
+      <section class="card"><details id="atAvDet"><summary id="atAvTit">Avisos do log</summary><div id="atAvisos"></div></details></section>
+      <section class="card"><details><summary id="atOkTit">Relatórios OK</summary><div class="at-ok" id="atOk"></div></details></section>
+      <section class="card"><h2>Últimas atualizações</h2><div id="atHist"></div></section>
     </div>
 
     <div class="aba" id="aba-rodadas">
@@ -271,8 +339,8 @@
     </main>
   </div>
   <nav class="baixo" aria-label="Menu">
-    <button data-a="inicio" class="on">Hoje</button><button data-a="rodadas">Rodadas</button>
-    <button data-a="rel">Relatórios</button><button data-a="fech">Fechamento</button><button data-a="ajustes">Mais</button>
+    <button data-a="inicio" class="on">Hoje</button><button data-a="rodar">Rodar</button><button data-a="erros">Erros</button>
+    <button data-a="rodadas">Rodadas</button><button data-a="rel">Relat.</button><button data-a="fech">Fecham.</button><button data-a="ajustes">Mais</button>
   </nav>
 </div>
 
@@ -349,7 +417,9 @@ function desenhar(e){
   $('console').textContent = (e.console||[]).join('\n');
   desenharHoje(e);
   desenharAgendas(e.agendas || {});
-  desenharExtras(e.extras);
+  desenharAtualizacao(e);
+  const {atualizacao, ...semAt} = e.extras || {};  // 06/12: a parte da atualização muda a cada ciclo; não redesenha o resto
+  desenharExtras(e.extras ? semAt : e.extras);
 }
 
 
@@ -636,35 +706,140 @@ async function atualizar(){
   desenhar(e); desenharCmds(c);
 }
 
-function montarFaixa(){
+// ------------------------------------------------ 06/12/2026: aba Rodar (de … até …, com etapas desmarcáveis)
+const RD_DESC = {bi:'Baixa os relatórios do Qlik Cloud', mc:'Consultas do ERP (usa o mouse do PC)', at:'Atualiza os relatórios no Excel',
+  ci:'Sobe as bases para o CRK Intelligence', wa:'Manda os relatórios no WhatsApp', sc:'Envia o SCRUM Forms',
+  re:'Resumo executivo (desligado na configuração)', ri:'Resumo de indicadores e mensagem final'};
+const rdMarc = new Set(CADEIA.map(x => x[0]));
+function montarRodar(){
   const op = CADEIA.map(([id,n],i) => `<option value="${i}">${i+1}. ${esc(n)}</option>`).join('');
-  $('faixaDe').innerHTML = op; $('faixaAte').innerHTML = op;
-  $('faixaDe').value = '0'; $('faixaAte').value = String(CADEIA.length - 1);
-  $('faixaDe').onchange = () => { if (+$('faixaAte').value < +$('faixaDe').value) $('faixaAte').value = $('faixaDe').value; };
-  $('faixaAte').onchange = () => { if (+$('faixaAte').value < +$('faixaDe').value) $('faixaDe').value = $('faixaAte').value; };
+  $('rdDe').innerHTML = op; $('rdAte').innerHTML = op;
+  $('rdDe').value = '0'; $('rdAte').value = String(CADEIA.length - 1);
+  desenharRodar();
+}
+function rdFaixa(de, ate){
+  $('rdDe').value = String(CADEIA.findIndex(x => x[0] === de));
+  $('rdAte').value = String(CADEIA.findIndex(x => x[0] === ate));
+  rdSel('de');
+}
+function rdSel(qual){
+  let de = +$('rdDe').value, ate = +$('rdAte').value;
+  if (ate < de) { if (qual === 'de') $('rdAte').value = String(ate = de); else $('rdDe').value = String(de = ate); }
+  rdMarc.clear(); CADEIA.forEach(([id],i) => { if (i >= de && i <= ate) rdMarc.add(id); });
+  desenharRodar();
+}
+function rdToggle(id){ rdMarc.has(id) ? rdMarc.delete(id) : rdMarc.add(id); desenharRodar(); }
+function desenharRodar(){
+  $('rdLista').innerHTML = CADEIA.map(([id,n],i) => `<label class="rd-et ${rdMarc.has(id)?'on':''}"><input type="checkbox" ${rdMarc.has(id)?'checked':''} onchange="rdToggle('${id}')"><span class="n">${i+1}</span><span class="t"><b>${esc(n)}</b><small>${esc(RD_DESC[id]||'')}</small></span></label>`).join('');
+  const sel = CADEIA.filter(([id]) => rdMarc.has(id));
+  if (!sel.length) { $('rdRes').innerHTML = 'Nenhuma etapa marcada.'; return; }
+  const i0 = CADEIA.findIndex(([id]) => rdMarc.has(id)), i1 = CADEIA.length - 1 - [...CADEIA].reverse().findIndex(([id]) => rdMarc.has(id));
+  const pula = CADEIA.slice(i0, i1 + 1).filter(([id]) => !rdMarc.has(id)).map(x => x[1]);
+  const ids = sel.map(x => x[0]), av = [];
+  if (ids.includes('mc')) av.push('O MasterCross usa o mouse do PC: ninguém mexe nele até terminar.');
+  if (!ids.includes('at') && ids.some(x => ['ci','wa','sc','re','ri'].includes(x))) av.push('Sem o Atualizador, as entregas usam os relatórios como estão agora (só sai o que estiver OK de hoje).');
+  if (ids.includes('at') && !ids.includes('mc') && !ids.includes('bi')) av.push('Sem BI e MasterCross, o Atualizador usa os arquivos que já estão na pasta.');
+  $('rdRes').innerHTML = `Vai rodar <b>${sel.length} etapa(s)</b>: ${sel.map(x => esc(x[1])).join(' → ')}`
+    + (pula.length ? `<br><span style="color:var(--aviso)">Pula: ${pula.map(esc).join(', ')}</span>` : '')
+    + av.map(a => `<br><small style="color:var(--suave)">• ${esc(a)}</small>`).join('');
+}
+function rdRodar(){
+  const ids = CADEIA.filter(([id]) => rdMarc.has(id)).map(x => x[0]);
+  if (!ids.length) { $('msgRd').textContent = 'Marque pelo menos uma etapa.'; $('msgRd').style.color = 'var(--erro)'; return; }
+  comando('rodar', ids, {msg: 'msgRd'});
 }
 
-function rodarFaixa(){
-  const de = +$('faixaDe').value, ate = +$('faixaAte').value;
-  if (ate < de) { $('msgCmd').textContent = 'O "até" precisa vir depois do "de".'; $('msgCmd').style.color = 'var(--erro)'; return; }
-  comando('rodar', CADEIA.slice(de, ate + 1).map(x => x[0]));
+// ------------------------------------------------ 06/12/2026: aba Erros da atualização
+function explicarErro(it){
+  const d = it.detalhe || '', dl = d.toLowerCase();
+  const parc = (d.match(/\((\d+)\/(\d+) ok\)/i) || []);
+  const pre = parc.length ? `${parc[1]} de ${parc[2]} consultas atualizaram, mas o arquivo NÃO foi salvo. ` : '';
+  const consulta = ((d.split('—')[1] || '').split(':')[0] || '').trim();
+  if (it.status === 'PULADO') {
+    const m = d.match(/bloqueado:\s*(.+?) falhou/i);
+    return m ? [`Não rodou porque o ${m[1]} deu erro antes (os dados dele alimentam este relatório).`, `Resolva o ${m[1]} primeiro. Depois use "Refazer só os com erro".`]
+             : ['O relatório foi pulado nesta rodada.', 'Veja o detalhe abaixo.'];
+  }
+  const vazias = [...d.matchAll(/tabela '([^']+)' \(aba ([^)]+)\) ficou vazia \(tinha (\d+) linhas\)/g)];
+  if (vazias.length) {
+    const lista = vazias.map(v => `${v[1]} (aba ${v[2]}, tinha ${(+v[3]).toLocaleString('pt-BR')} linhas)`).join('; ');
+    const meta = vazias.every(v => /meta/i.test(v[1]));
+    return [pre + `A consulta trouxe vazia: ${lista}. Para não apagar o que já estava lá, o robô não salvou o arquivo.`,
+      meta ? 'Se a meta do mês ainda não subiu (costuma ser perto do dia 8), é esperado. Depois do dia 10, confira a fonte da meta.'
+           : 'Confira se o arquivo de origem do dia veio completo (MasterCross/BI) e use "Refazer só os com erro".'];
+  }
+  if (/open|workbooks/.test(dl) && /falhou|failed/.test(dl))
+    return ['O Excel não conseguiu abrir o arquivo.', 'Quase sempre o arquivo está aberto no seu Excel ou um Excel escondido ficou preso. Feche o arquivo (ou reinicie o PC) e use "Refazer só os com erro".'];
+  if (/query does not exist/.test(dl))
+    return [pre + `A consulta "${consulta}" do Power Query não existe mais neste arquivo (foi renomeada ou apagada).`, 'Abra o arquivo, Dados > Consultas e Conexões, e confira o nome da consulta.'];
+  if (/tempo|timeout|limite/.test(dl))
+    return [pre + 'Demorou demais e o robô interrompeu.', 'Rode de novo com o PC livre. Se repetir, a fonte desse relatório está lenta.'];
+  if (/-2146827284|exceção|exception/.test(dl))
+    return [pre + `O Excel deu erro ao atualizar ${consulta ? 'a consulta "' + consulta + '"' : 'uma consulta'}.`, `Abra o arquivo, clique com o botão direito na consulta${consulta ? ' "' + consulta + '"' : ''} > Atualizar e leia a mensagem do Excel. Costuma ser arquivo de origem faltando, coluna renomeada ou caminho de outro mês.`];
+  return [pre || 'Erro registrado no log.', 'Veja o detalhe abaixo. Se não ficar claro, pergunte ao Claude na tela Hoje.'];
+}
+function desenharAtualizacao(e){
+  const A = (e.extras || {}).atualizacao, u = A && A.ultimo;
+  const an = (A && A.andamento) || {}, hj = hojeBR();
+  if (!u) { $('atTit').textContent = 'Sem log do Atualizador'; $('atErros').innerHTML = '<span class="vazio">O PC ainda não mandou o log (reinicie o ouvinte se durar mais de 10 min).</span>'; return; }
+  const itens = u.itens || [], erro = itens.filter(i => i.status === 'ERRO' || i.status === 'AVISO'), pul = itens.filter(i => i.status === 'PULADO'), ok = itens.filter(i => i.status === 'OK');
+  const deHoje = (u.quando || '').startsWith(hj), rodando = !!an.rodando || (!u.terminou && ocupado);
+  $('atTit').textContent = rodando ? 'Atualizando agora' : !itens.length ? (u.terminou ? 'Nenhum relatório na última atualização' : 'Atualização incompleta')
+    : erro.length || pul.length ? `${erro.length + pul.length} relatório(s) sem atualizar` : 'Tudo OK na última atualização';
+  const [bc, bt] = rodando ? ['az','rodando'] : !u.terminou ? ['av','não terminou'] : erro.length ? ['er','com erro'] : pul.length ? ['av','com pulados'] : ['ok','OK'];
+  $('atBadge').className = 'badge ' + bc; $('atBadge').textContent = bt + (deHoje ? '' : ' · não é de hoje');
+  $('atDir').textContent = `log de ${u.quando}${u.minutos ? ' · ' + u.minutos + ' min' : ''}${u.so_erros ? ' · só os com erro' : ''}`;
+  $('atNum').innerHTML = [['Relatórios', itens.length, ''], ['OK', ok.length, 'var(--ok)'], ['Com erro', erro.length, erro.length ? 'var(--erro)' : ''], ['Pulados', pul.length, pul.length ? 'var(--aviso)' : '']]
+    .map(([t,n,c]) => `<div><b style="color:${c || 'inherit'}">${n}</b><span>${t}</span></div>`).join('');
+  $('atAgora').style.display = rodando ? 'block' : 'none';
+  $('atAgora').textContent = rodando ? `Agora: ${an.atual || '…'} · ${an.feitos || 0} de ${an.total || '?'} feitos · ${an.erro || 0} com erro` : '';
+  const btn = [];
+  if (erro.length || pul.length) btn.push(`<button class="b-prim" onclick="comando('rodar',['at'],{par:{so_erros:true},msg:'msgAt',txt:'Refazer só os ${erro.length + pul.length} relatório(s) com erro (sem ETL, sem passar para as entregas)'})">↻ Refazer só os com erro</button>`);
+  btn.push(`<button onclick="comando('rodar',['at'],{msg:'msgAt'})">Refazer o Atualizador inteiro</button>`);
+  btn.push(`<button onclick="rdFaixa('at','ri');abrir('rodar')">Do Atualizador em diante…</button>`);
+  if ($('atBtns').dataset.k !== btn.join()) { $('atBtns').innerHTML = btn.join(''); $('atBtns').dataset.k = btn.join(); }
+  $('atErrTit').textContent = erro.length || pul.length ? `Relatórios com erro (${erro.length + pul.length})` : 'Relatórios com erro';
+  const card = it => { const [oq, fz] = explicarErro(it); return `<div class="at-err ${it.status === 'PULADO' ? 'pul' : ''}"><div class="l1"><b>${esc(it.nome)}</b><span class="badge ${it.status === 'PULADO' ? 'av' : 'er'}">${esc(it.status)}</span>${it.tempo ? `<small style="color:var(--suave)">${esc(it.tempo)}</small>` : ''}</div>`
+    + (it.arquivo ? `<div class="arq">${esc(it.arquivo)}</div>` : '')
+    + `<div class="oq"><b>O que aconteceu:</b> ${esc(oq)}</div><div class="fz"><b>O que fazer:</b> ${esc(fz)}</div>`
+    + (it.detalhe ? `<details><summary>Mensagem original do log</summary><code>${esc(it.detalhe)}</code></details>` : '') + '</div>'; };
+  // erro de verdade primeiro; os pulados (consequência) depois, agrupados se forem muitos
+  let html = erro.map(card).join('');
+  if (pul.length > 3) {
+    const causa = (pul[0].detalhe.match(/bloqueado:\s*(.+?) falhou/i) || [])[1];
+    html += `<div class="at-err pul"><div class="l1"><b>${pul.length} relatórios pulados</b><span class="badge av">PULADO</span></div><div class="oq"><b>O que aconteceu:</b> ${causa ? `Não rodaram porque o ${esc(causa)} deu erro antes.` : 'Não rodaram nesta atualização.'}</div><div class="fz"><b>O que fazer:</b> ${causa ? `Resolva o ${esc(causa)}; depois "Refazer só os com erro" roda todos eles.` : 'Use "Refazer só os com erro".'}</div><details><summary>Quais</summary><code>${pul.map(p => esc(p.nome)).join('\n')}</code></details></div>`;
+  } else html += pul.map(card).join('');
+  $('atErros').innerHTML = html || `<div class="alerta ok"><div class="q"><b>Nenhum erro${deHoje ? ' hoje' : ''}</b><small>${itens.length ? 'Todos os relatórios da última atualização foram salvos.' : esc(u.resumo || 'Nenhum relatório estava na fila.')}</small></div></div>`;
+  const avs = u.avisos || [];
+  $('atAvTit').textContent = `Avisos e erros soltos do log (${avs.length})`;
+  $('atAvisos').innerHTML = avs.map(a => `<div class="at-av"><span>${esc(a.hora)}</span>${a.nivel === 'erro' ? '<b style="color:var(--erro)">ERRO</b> ' : ''}${esc(a.texto)}</div>`).join('') || '<span class="vazio">Nenhum aviso.</span>';
+  $('atOkTit').textContent = `Relatórios OK (${ok.length})`;
+  $('atOk').innerHTML = ok.map(i => `<div><span class="ponto" style="background:var(--ok);flex:none"></span><span class="t" title="${esc(i.arquivo)}">${esc(i.nome)}</span><small>${esc(i.tempo)}</small></div>`).join('') || '<span class="vazio">Nenhum.</span>';
+  $('atHist').innerHTML = (A.historico || []).map(h => {
+    const [c,t] = !h.terminou ? ['av','incompleto'] : !h.total ? ['ci','avulso'] : h.erro ? ['er', `${h.ok}/${h.total} OK`] : h.pulado ? ['av', `${h.ok}/${h.total} OK`] : ['ok', `${h.ok}/${h.total} OK`];
+    const inf = h.total ? (h.falhas.length ? 'Sem atualizar: ' + h.falhas.join(', ') : 'Todos salvos') : /ATUALIZADOR: 0\.0 min/.test(h.resumo || '') ? 'Nenhum relatório na fila (fora da programação do dia)' : (h.resumo || '').replace(/^RESUMO\s*/,'');
+    return `<div class="item"><div class="q"><b style="font-size:13.5px">${esc(h.quando)}${h.so_erros ? ' · só os com erro' : ''}</b><small>${esc(inf)}</small></div><span class="badge ${c}">${esc(t)}</span></div>`;
+  }).join('') || '<span class="vazio">Sem histórico.</span>';
 }
 
-async function comando(acao, etapas){
-  let texto = ACAO[acao] + (etapas ? ': ' + etapas.map(x=>NOMES[x]||x).join(' → ') : '');
+async function comando(acao, etapas, op = {}){
+  const msgEl = $(op.msg || 'msgCmd');
+  let texto = op.txt || (ACAO[acao] + (etapas ? ': ' + etapas.map(x=>NOMES[x]||x).join(' → ') : ''));
   if (acao === 'email') texto += '\n\nVai ENVIAR os e-mails de verdade (o que já foi hoje não repete).';
   if (acao === 'rodar' && etapas.includes('mc')) texto += '\n\nO MasterCross usa o mouse do PC: ninguém deve mexer nele até terminar.';
   if (!online) texto += '\n\nATENÇÃO: o PC está offline. O comando expira em 10 min se ele não voltar.';
   if (ocupado && acao !== 'parar') texto += '\n\nJá tem rodada em andamento: o PC vai recusar.';
   if (!confirm(texto + '\n\nConfirmar?')) return;
-  const {error} = await sb.from('comandos').insert({acao, etapas: etapas || null});
-  $('msgCmd').textContent = error ? 'Não enviado: ' + error.message : 'Enviado para a fila. O PC pega em até 20 s.';
-  $('msgCmd').style.color = error ? 'var(--erro)' : 'var(--ok)';
+  const linha = {acao, etapas: etapas || null};
+  if (op.par) linha.parametros = op.par;
+  const {error} = await sb.from('comandos').insert(linha);
+  msgEl.textContent = error ? 'Não enviado: ' + error.message : 'Enviado para a fila. O PC pega em até 20 s.';
+  msgEl.style.color = error ? 'var(--erro)' : 'var(--ok)';
   atualizar();
 }
 
 sb.auth.onAuthStateChange(() => {});
-montarFaixa();
+montarRodar();
 iniciar();
 setInterval(() => { if ($('telaApp').style.display === 'block' && !document.hidden) atualizar(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('telaApp').style.display === 'block') atualizar(); });
