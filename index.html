@@ -464,7 +464,9 @@ function desenharHoje(e){
   const falhas = waHoje ? (wa.itens||[]).filter(i => !i.ok) : [];
   if (falhas.length) al.push(['av', `WhatsApp: ${falhas.length} sem entrega completa`, falhas.map(i => i.nome).join(', '), `<button onclick="comando('reenviar_whatsapp')">Reenviar</button>`]);
   if (!ocupado && pend.length && pend.length < DIARIAS.length) al.push(['av', 'Etapas pendentes hoje', pend.join(', '), `<button onclick="abrir('rodadas')">Ver</button>`]);
-  if (!ocupado && pend.length === DIARIAS.length && new Date().getHours() >= 6) al.push(['er', 'Nenhuma etapa rodou hoje', 'Confira se o PC estava ligado às 05:00.', `<button onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">Rodar</button>`]);
+  const pulHoje = (((e.agendas || {}).rodada || {}).pulados || []).includes(hojeISO());  // 06/12: dia pulado a pedido
+  if (pulHoje) al.push(['ok', 'Rodada de hoje pulada', 'Você marcou para não rodar hoje (Agenda).', `<button onclick="abrir('agenda')">Ver</button>`]);
+  if (!ocupado && !pulHoje && pend.length === DIARIAS.length && new Date().getHours() >= 6) al.push(['er', 'Nenhuma etapa rodou hoje', 'Confira se o PC estava ligado às 05:00.', `<button onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">Rodar</button>`]);
   const wc = (e.extras||{}).whatsapp_conexao;  // 03/12: conferência das 04:45
   if (wc && wc.ok === false && hj && (wc.quando||'').slice(8,10) + '/' + (wc.quando||'').slice(5,7) === hj.slice(0,5)) al.push(['er', 'WhatsApp Web desconectado', `Conferido às ${(wc.quando||'').slice(11,16)}: ${wc.msg||''}`, '']);
   const rv = (e.extras||{}).rv || {};
@@ -643,38 +645,65 @@ function rvPdfs(){ tarefa({tipo:'rv_pdfs'}, 'rvRes', 'Gerar os PDFs individuais 
 function assessment(){ tarefa({tipo:'assessment', excel:$('asExcel').checked}, 'asRes', 'Rodar o Assessment do mês' + ($('asExcel').checked ? ' + ferramentas Excel' : '')); }
 
 let agDesenhada = '';
+// 06/12/2026: dias da semana por tarefa (chips) e "pular só uma data"
+const SEMANA = [['MON','Seg'],['TUE','Ter'],['WED','Qua'],['THU','Qui'],['FRI','Sex'],['SAT','Sáb'],['SUN','Dom']];
+const agDias = {};   // dias marcados na tela e ainda não salvos
+const dataBR = iso => iso ? iso.slice(8,10) + '/' + iso.slice(5,7) + '/' + iso.slice(0,4) : '';
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function agDia(k, d){
+  const a = ((estado && estado.agendas) || {})[k] || {};
+  const s = new Set(agDias[k] || a.dias || []);
+  s.has(d) ? s.delete(d) : s.add(d);
+  agDias[k] = SEMANA.map(x => x[0]).filter(x => s.has(x));
+  agDesenhada = ''; desenharAgendas(estado.agendas || {});
+}
 function desenharAgendas(ag){
   const ordem = ['rodada','pauta','email','assessment','rv','ouvinte'];
   const html = ordem.filter(k => ag[k]).map(k => {
     const a = ag[k];
     if (!a.existe) return `<div class="ag"><div class="l"><b>${esc(a.nome)}</b><span class="badge ci">não agendado</span></div></div>`;
+    if (agDias[k] && agDias[k].join() === (a.dias || []).join()) delete agDias[k];   // o PC já aplicou
+    const pul = a.pulados || [];
     const info = [a.quando, a.proxima ? 'próxima ' + a.proxima : (a.ativa ? '' : 'não vai rodar'),
                   a.ultima ? 'última ' + a.ultima + (a.resultado ? ' (' + a.resultado + ')' : '') : '',
                   a.bateria ? '' : 'só na tomada'].filter(Boolean).join(' · ');
     let ctl = '';
     if (!a.so_ver) {
-      ctl = `<div class="c">${a.muda_hora ? `<input type="time" id="h_${k}" value="${esc(a.hora||'')}"><button onclick="mudarHora('${k}')">Salvar horário</button>` : ''}
+      const semanal = a.muda_hora && !a.mensal, marc = agDias[k] || a.dias || [], mudou = !!agDias[k];
+      const chips = semanal ? `<div class="chips" style="margin-top:8px">${SEMANA.map(([d,n]) => `<button class="${marc.includes(d) ? 'on' : ''}" onclick="agDia('${k}','${d}')">${n}</button>`).join('')}${mudou ? '<small style="color:var(--aviso);font-weight:600">não salvo</small>' : ''}</div>` : '';
+      ctl = chips + `<div class="c">${a.muda_hora ? `<input type="time" id="h_${k}" value="${esc(a.hora||'')}"><button ${mudou ? 'class="b-prim"' : ''} onclick="mudarHora('${k}')">${semanal ? 'Salvar horário e dias' : 'Salvar horário'}</button>` : ''}
         <button style="margin-left:auto" onclick="agenda('${k}','${a.ativa ? 'desligar' : 'ligar'}')">${a.ativa ? 'Desligar' : 'Ligar'}</button></div>`;
+      if (a.pula) ctl += `<div class="c"><input type="date" id="p_${k}" min="${hojeISO()}" style="font-family:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--borda);border-radius:9px"><button onclick="pularDia('${k}')">Não rodar neste dia</button></div>`
+        + (pul.length ? `<div class="chips" style="margin-top:6px">${pul.map(p => `<button title="Voltar a rodar neste dia" onclick="agenda('${k}','despular',null,{data:'${p}'})" style="background:var(--aviso-bg);color:#6b4a10;border-color:#f0dcb5">Não roda ${dataBR(p)} ✕</button>`).join('')}</div>` : '');
     } else if (!a.ativa) {
       ctl = `<div class="c"><button onclick="agenda('${k}','ligar')">Ligar</button></div>`;
     }
-    return `<div class="ag"><div class="l"><b>${esc(a.nome)}</b><span class="badge ${a.ativa ? 'ok' : 'er'}">${a.ativa ? 'ligado' : 'desligado'}</span></div>
+    return `<div class="ag"><div class="l"><b>${esc(a.nome)}</b>${pul.includes(hojeISO()) ? '<span class="badge av">pulada hoje</span>' : ''}<span class="badge ${a.ativa ? 'ok' : 'er'}">${a.ativa ? 'ligado' : 'desligado'}</span></div>
       <small>${esc(info)}</small>${ctl}</div>`;
   }).join('') || '<div style="color:var(--suave);font-size:13px">O PC ainda não mandou os agendamentos.</div>';
-  // não redesenha enquanto você está digitando um horário
-  if (html !== agDesenhada && !(document.activeElement && document.activeElement.type === 'time')) {
+  // não redesenha enquanto você está digitando um horário ou uma data
+  if (html !== agDesenhada && !(document.activeElement && ['time','date'].includes(document.activeElement.type))) {
     $('agendas').innerHTML = html; agDesenhada = html;
   }
 }
+function pularDia(k){
+  const d = $('p_' + k).value;
+  if (!d) { $('msgAg').textContent = 'Escolha a data que não deve rodar.'; $('msgAg').style.color = 'var(--erro)'; return; }
+  if (d < hojeISO()) { $('msgAg').textContent = 'Essa data já passou.'; $('msgAg').style.color = 'var(--erro)'; return; }
+  agenda(k, 'pular', null, {data: d});
+}
 
-async function agenda(tarefa, operacao, hora){
+async function agenda(tarefa, operacao, hora, extra = {}){
   const a = (estado && estado.agendas || {})[tarefa] || {};
-  let txt = operacao === 'horario' ? `${a.nome}: mudar o horário para ${hora}?` :
+  const nDias = extra.dias ? SEMANA.filter(([d]) => extra.dias.includes(d)).map(x => x[1]).join(', ') : '';
+  let txt = operacao === 'horario' ? `${a.nome}: ${hora}${nDias ? ' · ' + nDias : ''}?` :
+            operacao === 'pular' ? `${a.nome}: NÃO rodar em ${dataBR(extra.data)}?\n\nSó esse dia. Nos outros dias ela roda normal.` :
+            operacao === 'despular' ? `${a.nome}: voltar a rodar em ${dataBR(extra.data)}?` :
             `${operacao === 'ligar' ? 'Ligar' : 'DESLIGAR'} "${a.nome}"?` +
             (operacao === 'desligar' ? '\n\nEla não roda até você ligar de novo.' : '');
   if (!online) txt += '\n\nATENÇÃO: o PC está offline. O pedido expira em 10 min se ele não voltar.';
   if (!confirm(txt)) return;
-  const {error} = await sb.from('comandos').insert({acao: 'agenda', parametros: {tarefa, operacao, hora: hora || null}});
+  const {error} = await sb.from('comandos').insert({acao: 'agenda', parametros: {tarefa, operacao, hora: hora || null, ...extra}});
   $('msgAg').textContent = error ? 'Não enviado: ' + error.message : 'Enviado. O PC aplica em até 20 s.';
   $('msgAg').style.color = error ? 'var(--erro)' : 'var(--ok)';
   atualizar();
@@ -683,7 +712,11 @@ function mudarHora(k){
   const h = $('h_' + k).value;
   if (!/^\d\d:\d\d$/.test(h)) { $('msgAg').textContent = 'Escolha um horário.'; return; }
   document.activeElement && document.activeElement.blur();
-  agenda(k, 'horario', h);
+  const a = ((estado && estado.agendas) || {})[k] || {};
+  if (a.mensal || !a.muda_hora) return agenda(k, 'horario', h);
+  const dias = agDias[k] || a.dias || [];
+  if (!dias.length) { $('msgAg').textContent = 'Marque pelo menos um dia (para não rodar nunca, use Desligar).'; $('msgAg').style.color = 'var(--erro)'; return; }
+  agenda(k, 'horario', h, {dias});
 }
 
 function desenharCmds(lista){
@@ -691,7 +724,7 @@ function desenharCmds(lista){
     const [cl,t] = ST[c.status] || ['ci',c.status];
     const p = c.parametros || {};
     const et = c.etapas && c.acao === 'rodar' ? ' · ' + c.etapas.map(x=>NOMES[x]||x).join(' → ') :
-               c.acao === 'agenda' ? ` · ${p.tarefa || ''} ${p.operacao === 'horario' ? '→ ' + p.hora : (p.operacao || '')}` :
+               c.acao === 'agenda' ? ` · ${p.tarefa || ''} ${p.operacao === 'horario' ? '→ ' + p.hora : (p.operacao || '') + (p.data ? ' ' + dataBR(p.data) : '')}` :
                c.acao === 'tarefa' ? ' · ' + (TAREFA[p.tipo] || p.tipo) : '';
     return `<div class="cmd"><span class="badge ${cl}">${t}</span><div class="q">${esc(ACAO[c.acao]||c.acao)}${esc(et)}
       <small>${hora(c.criado_em)}${c.mensagem ? ' · ' + esc(c.mensagem) : ''}</small></div></div>`;
