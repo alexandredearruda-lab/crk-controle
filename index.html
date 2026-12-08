@@ -181,6 +181,16 @@
   <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
   <button class="b-prim" style="width:100%" onclick="entrar()">Entrar</button>
   <div class="msg" id="msgLogin"></div>
+  <p style="text-align:center"><a href="#" onclick="esqueci();return false" style="color:var(--verde)">Esqueci minha senha</a></p>
+</div>
+
+<div id="telaNovaSenha" class="login" style="display:none">
+  <h1 style="color:var(--verde)">Nova senha</h1>
+  <p style="color:var(--suave)">Use 12 caracteres ou mais.</p>
+  <label>Nova senha<input id="nova1" type="password" autocomplete="new-password"></label>
+  <label>Repita a senha<input id="nova2" type="password" autocomplete="new-password"></label>
+  <button class="b-prim" style="width:100%" onclick="salvarNovaSenha()">Salvar senha</button>
+  <div class="msg" id="msgNova"></div>
 </div>
 
 <div id="telaApp" style="display:none">
@@ -348,6 +358,9 @@
 // Preenchidos na publicação (a anon key é pública por natureza: quem protege os dados é o login + as regras do banco)
 const SUPABASE_URL = "https://sgxinwkpwadqlshsowod.supabase.co";
 const SUPABASE_ANON = "sb_publishable_9zKxyYv5rL3U9vMxhxV0Rg_scV52_Qf";
+const HASH = new URLSearchParams(location.hash.slice(1));
+let recuperando = HASH.get('type') === 'recovery';  // abriu pelo link do e-mail "Esqueci minha senha"
+const linkVencido = !!HASH.get('error_code');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 const ETAPAS = [
@@ -369,9 +382,31 @@ const hora = iso => iso ? new Date(iso).toLocaleString('pt-BR',{day:'2-digit',mo
 
 async function iniciar(){
   const {data:{session}} = await sb.auth.getSession();
+  const nova = recuperando && !!session;
+  $('telaNovaSenha').style.display = nova ? 'block' : 'none';
   $('telaLogin').style.display = session ? 'none' : 'block';
-  $('telaApp').style.display = session ? 'block' : 'none';
-  if (session) { atualizar(); }
+  $('telaApp').style.display = session && !nova ? 'block' : 'none';
+  if (!session && linkVencido) $('msgLogin').textContent = 'O link venceu ou já foi usado. Peça outro em "Esqueci minha senha".';
+  if (session && !nova) { atualizar(); }
+}
+async function esqueci(){
+  const email = $('email').value.trim();
+  if (!email) { $('msgLogin').textContent = 'Digite o seu e-mail acima e toque de novo em "Esqueci minha senha".'; return; }
+  $('msgLogin').textContent = 'Enviando…';
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  $('msgLogin').textContent = error ? 'Não enviou: ' + error.message : 'Se o e-mail tiver acesso, o link chega em alguns minutos. Olhe também o lixo eletrônico.';
+}
+async function salvarNovaSenha(){
+  const a = $('nova1').value, b = $('nova2').value, msg = $('msgNova');
+  if (a.length < 12) { msg.textContent = 'A senha precisa ter 12 caracteres ou mais.'; return; }
+  if (a !== b) { msg.textContent = 'As duas senhas estão diferentes.'; return; }
+  msg.textContent = 'Salvando…';
+  const {error} = await sb.auth.updateUser({password: a});
+  if (error) { msg.textContent = 'Não salvou: ' + error.message; return; }
+  $('nova1').value = $('nova2').value = msg.textContent = '';
+  recuperando = false;
+  history.replaceState(null, '', location.pathname);
+  iniciar();
 }
 async function entrar(){
   $('msgLogin').textContent = 'Entrando…';
@@ -871,7 +906,7 @@ async function comando(acao, etapas, op = {}){
   atualizar();
 }
 
-sb.auth.onAuthStateChange(() => {});
+sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recuperando = true; setTimeout(iniciar, 0); } });
 montarRodar();
 iniciar();
 setInterval(() => { if ($('telaApp').style.display === 'block' && !document.hidden) atualizar(); }, 5000);
