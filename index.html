@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17493a">
+<meta name="theme-color" content="#00521a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Central CRK</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,10 +11,10 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{--verde:#17493a;--verde-claro:#e8f1ed;--fundo:#f2f4f3;--texto:#14211c;--suave:#5f6f68;--borda:#e1e7e4;
+  :root{--verde:#00701f;--verde-claro:#e3f3e7;--fundo:#e9f2ea;--texto:#101828;--suave:#667085;--borda:#d6e4d9;
     --ok:#1f8a5b;--ok-bg:#e6f5ee;--erro:#c63d3d;--erro-bg:#fbeaea;--aviso:#b7791f;--aviso-bg:#fdf3e1;--azul:#2563a8;--azul-bg:#e8f0fa;--cinza:#eef1f0;--roxo:#5b4bb5;--roxo-bg:#efedff}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px}
   header{background:var(--verde);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:700}
   header h1{font-size:16px;margin:0;font-weight:600}
@@ -171,6 +171,44 @@
   .at-av{font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--borda)} .at-av:last-child{border:none}
   .at-av span{color:var(--suave);font-family:Consolas,monospace;font-size:11.5px;margin-right:6px}
   @media (max-width:860px){ nav.baixo{grid-template-columns:repeat(7,1fr)!important} nav.baixo button{font-size:10.5px!important} .at-num{grid-template-columns:repeat(2,1fr)} .rd-sel{grid-template-columns:1fr} }
+
+  /* 10/12/2026: layout claro, 5 menus e aba Metas */
+  header{background:#fff;color:var(--texto);border-bottom:1px solid var(--borda)}
+  header .logo{background:var(--verde);color:#fff}
+  header .ref{background:var(--cinza)}
+  header .chip{background:var(--cinza)} header .chip.on{background:var(--ok-bg)} header .chip.off{background:var(--erro-bg)} header .chip.run{background:var(--azul-bg)}
+  header .hbtn{background:var(--verde);color:#fff}
+  nav.cima{display:flex;gap:4px}
+  nav.cima button{border:none;background:none;padding:8px 14px;border-radius:8px;color:var(--suave);font-size:13.5px}
+  nav.cima button.on{background:var(--verde-claro);color:var(--texto)}
+  .layout{display:block;max-width:1120px}
+  .sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .sub:empty{display:none}
+  .sub button{padding:7px 14px;border-radius:99px;font-size:12.5px}
+  .sub button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .mt-cab h1{margin:0 0 4px;font-size:22px} .mt-cab small{color:var(--suave)}
+  .mt-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mt-bt{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--texto)}
+  .mt-bt:hover{border-color:var(--verde)} .mt-bt b{font-size:17px} .mt-bt span{color:var(--suave);font-size:13px}
+  .mt-bt em{font-style:normal;font-weight:600;color:var(--verde);margin-top:8px}
+  @media (max-width:860px){ nav.cima{display:none} nav.baixo{grid-template-columns:repeat(5,1fr)!important} .mt-grade{grid-template-columns:1fr} }
+  /* 10/12/2026: verde, cartões com destaque e tela cheia */
+  header{background:#00521a;color:#fff;border-color:#00521a}
+  header .logo{background:#fff;color:#00521a} header .ref{background:#ffffff26}
+  header .hbtn{background:#fff;color:#00521a}
+  nav.cima button{color:#ffffffb3} nav.cima button.on{background:#ffffff26;color:#fff}
+  .layout{max-width:1480px}
+  .card{border-top:3px solid var(--verde);box-shadow:0 2px 10px #00521a14}
+  .card h2{color:#00521a}
+  #aba-inicio > section:first-of-type{background:linear-gradient(120deg,#00521a,#00701f);color:#fff;border:none}
+  #aba-inicio > section:first-of-type .dir,#aba-inicio > section:first-of-type .inf{color:#ffffffb3}
+  #aba-inicio > section:first-of-type .trilha .p{background:#fff;color:var(--texto);border-radius:10px;padding:10px}
+  #aba-inicio > section:first-of-type .trilha .inf{color:var(--suave)}
+  @media (min-width:1000px){
+    #aba-inicio.on{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+    #aba-inicio > *{grid-column:1/-1}
+    #aba-inicio > section:nth-of-type(2),#aba-inicio > section:nth-of-type(3){grid-column:auto;align-self:stretch}
+  }
 </style>
 </head>
 <body>
@@ -196,20 +234,24 @@
 <div id="telaApp" style="display:none">
   <header>
     <div class="logo">C</div><h1>Central CRK</h1>
+    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
     <span class="ref" id="refMes" style="display:none"></span>
     <span class="chip" id="chip">…</span>
     <button class="hbtn" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
   </header>
   <div class="layout">
-    <nav class="lado" aria-label="Menu">
-      <button data-a="inicio" class="on">Hoje</button><button data-a="rodar">Rodar (de … até …)</button>
-      <button data-a="erros">Erros da atualização</button><button data-a="rodadas">Rodadas e histórico</button>
-      <button data-a="rel">Relatórios e apresentações</button><button data-a="fech">Fechamento do mês</button>
-      <button data-a="agenda">Agenda</button><button data-a="senhas">Senhas</button><button data-a="ajustes">Console e conta</button>
-      <button class="sair" onclick="sair()">Sair</button>
-    </nav>
     <main>
-    <div class="aba on" id="aba-inicio">
+    <div class="sub" id="sub"></div>
+    <div class="aba" id="aba-metas">
+      <div class="mt-cab"><h1>Criar metas do mês</h1><small>Cada botão abre a automação em uma nova aba. Entre no claude.ai com a sua conta.</small></div>
+      <div class="mt-grade">
+        <a class="card mt-bt" href="https://claude.ai/artifact/JewSSdy4MrTbek9q5CYjPx" target="_blank" rel="noopener"><b>Meta de Cobertura</b><span>Clientes positivados por indicador</span><em>Abrir →</em></a>
+        <a class="card mt-bt" href="https://claude.ai/artifact/UvaNnB56nbD17VZJaMBKVz" target="_blank" rel="noopener"><b>Meta de Volume</b><span>HL por SKU e setor</span><em>Abrir →</em></a>
+        <a class="card mt-bt" href="https://claude.ai/artifact/D85kFXh4bwiuRTyXjSzkxu" target="_blank" rel="noopener"><b>Meta de FDS</b><span>Pontuação por vendedor</span><em>Abrir →</em></a>
+        <a class="card mt-bt" href="https://claude.ai/artifact/JgAxNXpjexELeXq7RYjBqy" target="_blank" rel="noopener"><b>Meta de SKU x PDV</b><span>SKUs por ponto de venda</span><em>Abrir →</em></a>
+      </div>
+    </div>
+    <div class="aba" id="aba-inicio">
       <div class="aviso" id="avisoOff" style="display:none">O PC não dá sinal de vida há alguns minutos (desligado, sem internet ou o ouvinte fechado). Comandos ficam na fila por até 10 min e depois expiram sem rodar.</div>
       <section class="card">
         <div class="vivo-cab"><h1 id="vivoTit">Rodada de hoje</h1><span class="st" id="vivoSt"></span><span class="dir" id="vivoDir"></span></div>
@@ -361,10 +403,7 @@
     </div>
     </main>
   </div>
-  <nav class="baixo" aria-label="Menu">
-    <button data-a="inicio" class="on">Hoje</button><button data-a="rodar">Rodar</button><button data-a="erros">Erros</button>
-    <button data-a="rodadas">Rodadas</button><button data-a="rel">Relat.</button><button data-a="fech">Fecham.</button><button data-a="ajustes">Mais</button>
-  </nav>
+  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
 </div>
 
 <script>
@@ -532,12 +571,18 @@ function desenharHoje(e){
 }
 
 // ------------------------------------------------ Fase 8: abas novas
+const GRUPOS = {metas:[['metas','Metas']], inicio:[['inicio','Hoje']],
+  rodar:[['rodar','Rodar'],['erros','Erros da atualização'],['rodadas','Histórico']],
+  rel:[['rel','Relatórios e apresentações'],['fech','Fechamento do mês']],
+  ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
 function abrir(a){
-  document.querySelectorAll('nav [data-a]').forEach(x => x.classList.toggle('on', x.dataset.a === a || (a === 'agenda' && x.dataset.a === 'ajustes' && x.closest('.baixo'))));
+  const g = Object.keys(GRUPOS).find(k => GRUPOS[k].some(([id]) => id === a));
+  document.querySelectorAll('nav [data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g));
+  $('sub').innerHTML = GRUPOS[g].length < 2 ? '' : GRUPOS[g].map(([id,r]) => `<button class="${id===a?'on':''}" onclick="abrir('${id}')">${r}</button>`).join('');
   document.querySelectorAll('.aba').forEach(x => x.classList.toggle('on', x.id === 'aba-' + a));
   window.scrollTo(0, 0);
 }
-document.querySelectorAll('nav [data-a]').forEach(b => b.onclick = () => abrir(b.dataset.a));
+document.querySelectorAll('nav [data-g]').forEach(b => b.onclick = () => abrir(b.dataset.g));
 const q = s => JSON.stringify(s).replace(/"/g, '&quot;');
 let extrasDesenhado = '';
 function desenharExtras(x){
@@ -975,6 +1020,7 @@ async function comando(acao, etapas, op = {}){
 
 sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recuperando = true; setTimeout(iniciar, 0); } });
 montarRodar();
+abrir('inicio');
 iniciar();
 setInterval(() => { if ($('telaApp').style.display === 'block' && !document.hidden) atualizar(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('telaApp').style.display === 'block') atualizar(); });
