@@ -259,6 +259,7 @@
           <button onclick="tarefa({tipo:'control_conferir'}, 'msgControl', null, null, true)">1. Conferir planilha</button>
           <button onclick="tarefa({tipo:'control_executar'}, 'msgControl', 'Vai ALTERAR o cadastro dos clientes da planilha no J-Control. O PC não pode ser usado enquanto roda.')">2. Executar baixa/transferência</button>
           <button onclick="tarefa({tipo:'control_entrar'}, 'msgControl', 'Abrir o J-Control até a Indexação de Pastas?')">Entrar no Control</button>
+          <button onclick="tarefa({tipo:'control_base'}, 'msgControl', 'Baixar a base de clientes e substituir o CLIENTES.CSV? O PC não pode ser usado enquanto roda (uns 5 minutos).')">Baixar base de clientes</button>
         </div>
         <div class="res" id="msgControl" style="white-space:pre-wrap"></div>
       </section>
@@ -436,7 +437,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
