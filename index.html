@@ -191,7 +191,7 @@
   .mt-bt{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--texto)}
   .mt-bt:hover{border-color:var(--verde)} .mt-bt b{font-size:17px} .mt-bt span{color:var(--suave);font-size:13px}
   .mt-bt em{font-style:normal;font-weight:600;color:var(--verde);margin-top:8px}
-  @media (max-width:860px){ nav.cima{display:none} nav.baixo{grid-template-columns:repeat(5,1fr)!important} .mt-grade{grid-template-columns:1fr} }
+  @media (max-width:860px){ nav.cima{display:none} nav.baixo{grid-template-columns:repeat(6,1fr)!important} .mt-grade{grid-template-columns:1fr} }
   /* 10/12/2026: verde, cartões com destaque e tela cheia */
   header{background:#00521a;color:#fff;border-color:#00521a}
   header .logo{background:#fff;color:#00521a} header .ref{background:#ffffff26}
@@ -234,7 +234,7 @@
 <div id="telaApp" style="display:none">
   <header>
     <div class="logo">C</div><h1>Central CRK</h1>
-    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
     <span class="ref" id="refMes" style="display:none"></span>
     <span class="chip" id="chip">…</span>
     <button class="hbtn" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
@@ -250,6 +250,18 @@
         <a class="card mt-bt" href="https://claude.ai/artifact/D85kFXh4bwiuRTyXjSzkxu" target="_blank" rel="noopener"><b>Meta de FDS</b><span>Pontuação por vendedor</span><em>Abrir →</em></a>
         <a class="card mt-bt" href="https://claude.ai/artifact/JgAxNXpjexELeXq7RYjBqy" target="_blank" rel="noopener"><b>Meta de SKU x PDV</b><span>SKUs por ponto de venda</span><em>Abrir →</em></a>
       </div>
+    </div>
+    <div class="aba" id="aba-control">
+      <div class="mt-cab"><h1>Control</h1><small>Automações do J-Control. Preencha antes a planilha projetos/control/baixa_clientes.xlsx, salve e feche.</small></div>
+      <section class="card"><h2>Baixa e transferência de clientes</h2>
+        <div class="vazio">Coluna C = vendedor, D = pasta (transferência). As duas vazias = baixa (090). O PC precisa estar desbloqueado e sem ninguém usando.</div>
+        <div class="linha" style="margin-top:12px;flex-wrap:wrap">
+          <button onclick="tarefa({tipo:'control_conferir'}, 'msgControl', null, null, true)">1. Conferir planilha</button>
+          <button onclick="tarefa({tipo:'control_executar'}, 'msgControl', 'Vai ALTERAR o cadastro dos clientes da planilha no J-Control. O PC não pode ser usado enquanto roda.')">2. Executar baixa/transferência</button>
+          <button onclick="tarefa({tipo:'control_entrar'}, 'msgControl', 'Abrir o J-Control até a Indexação de Pastas?')">Entrar no Control</button>
+        </div>
+        <div class="res" id="msgControl" style="white-space:pre-wrap"></div>
+      </section>
     </div>
     <div class="aba" id="aba-inicio">
       <div class="aviso" id="avisoOff" style="display:none">O PC não dá sinal de vida há alguns minutos (desligado, sem internet ou o ouvinte fechado). Comandos ficam na fila por até 10 min e depois expiram sem rodar.</div>
@@ -403,7 +415,7 @@
     </div>
     </main>
   </div>
-  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
 </div>
 
 <script>
@@ -424,7 +436,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -571,7 +583,7 @@ function desenharHoje(e){
 }
 
 // ------------------------------------------------ Fase 8: abas novas
-const GRUPOS = {metas:[['metas','Metas']], inicio:[['inicio','Hoje']],
+const GRUPOS = {metas:[['metas','Metas']], control:[['control','Control']], inicio:[['inicio','Hoje']],
   rodar:[['rodar','Rodar'],['erros','Erros da atualização'],['rodadas','Histórico']],
   rel:[['rel','Relatórios e apresentações'],['fech','Fechamento do mês']],
   ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
