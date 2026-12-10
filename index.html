@@ -103,7 +103,7 @@
   .ag .c{display:flex;gap:8px;margin-top:8px;align-items:center}
   .ag input[type=time]{font-family:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--borda);border-radius:9px}
   .ag button{padding:7px 12px;font-size:13px}
-  textarea,select,input[type=text]{width:100%;font-family:inherit;font-size:16px;padding:10px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--texto)}
+  textarea,select,input[type=text],#aba-senhas input[type=password]{width:100%;font-family:inherit;font-size:16px;padding:10px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--texto)}
   textarea{min-height:84px;resize:vertical}
   .linha{display:flex;gap:8px;align-items:center;margin-top:10px} .linha>*{flex:1}
   .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px} .ex button{padding:6px 10px;font-size:12px;font-weight:500;border-radius:99px;background:var(--verde-claro);border:none;color:var(--verde)}
@@ -205,7 +205,7 @@
       <button data-a="inicio" class="on">Hoje</button><button data-a="rodar">Rodar (de … até …)</button>
       <button data-a="erros">Erros da atualização</button><button data-a="rodadas">Rodadas e histórico</button>
       <button data-a="rel">Relatórios e apresentações</button><button data-a="fech">Fechamento do mês</button>
-      <button data-a="agenda">Agenda</button><button data-a="ajustes">Console e conta</button>
+      <button data-a="agenda">Agenda</button><button data-a="senhas">Senhas</button><button data-a="ajustes">Console e conta</button>
       <button class="sair" onclick="sair()">Sair</button>
     </nav>
     <main>
@@ -342,8 +342,21 @@
       <section class="card"><h2>Agendamentos do PC</h2><div id="agendas"></div><div class="msg" id="msgAg"></div></section>
     </div>
 
+    <!-- 09/12/2026: aba Senhas (pedido cifrado no navegador; só o PC abre) -->
+    <div class="aba" id="aba-senhas">
+      <section class="card"><h2>Senhas dos robôs</h2>
+        <div class="vazio">A senha sai cifrada deste aparelho e é gravada no Cofre do Windows do PC. Campo de senha em branco mantém a atual. Senha errada repetida pode bloquear o usuário no MasterCross.</div>
+        <label for="snCentral" style="display:block;font-size:12.5px;color:var(--suave);margin-top:14px">Sua senha da Central (pedida em toda troca)</label>
+        <div class="linha" style="margin-top:6px;max-width:420px"><input type="password" id="snCentral" autocomplete="new-password"></div>
+        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-top:10px"><input type="checkbox" onchange="document.querySelectorAll('#aba-senhas [data-senha], #snCentral').forEach(c => c.type = this.checked ? 'text' : 'password')"> Mostrar o que estou digitando</label>
+        <div class="msg" id="snMsg"></div>
+      </section>
+      <div id="snLista"></div>
+    </div>
+
     <div class="aba" id="aba-ajustes">
       <section class="card"><h2>Console do PC</h2><div class="console"><pre id="console"></pre></div></section>
+      <section class="card"><h2>Senhas dos robôs</h2><div class="linha" style="max-width:240px"><button onclick="abrir('senhas')">Trocar senhas →</button></div></section>
       <section class="card"><h2>Conta</h2><div class="vazio" id="visto"></div><div class="linha" style="max-width:240px"><button onclick="sair()">Sair</button></div></section>
     </div>
     </main>
@@ -372,7 +385,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -414,7 +427,7 @@ async function entrar(){
   $('msgLogin').textContent = error ? 'Não entrou: ' + error.message : '';
   if (!error) iniciar();
 }
-async function sair(){ await sb.auth.signOut(); iniciar(); }
+async function sair(){ await sb.auth.signOut(); senhasDesenhadas = ''; $('snLista').innerHTML = ''; $('snCentral').value = ''; iniciar(); }
 
 function badgeEtapa(d, run){
   if (run && run.status === 'rodando') return ['az','rodando'];
@@ -766,12 +779,66 @@ function desenharCmds(lista){
   }).join('') || '<div style="color:var(--suave);font-size:13px">Nenhum comando ainda.</div>';
 }
 
+// ------------------------------------------------ 09/12/2026: aba Senhas
+// Chave PÚBLICA do PC (a privada não sai dele). Fixa aqui de propósito: não vem do banco.
+const PC_CHAVE = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAmM1uScBCo/6QpBPu3a5Yv93k4wnBw5jFbXwZN94Aos83XvN0wk5RpwFSnYmkJOHduRksDokkVXsEUunY6Apt+214DEDqMwWosx4GIplQPZp0a8KJC3YA025m82Qhvz2Lybak4IQVTCG1rSETzbZLdFvIRyRjR1qKG09XkTohJhBzxO5Dx88rrfsOnMp7AXqNqqBDPedx6C5eV/O7zUzINzsbZPD8t3MxVwvvNJoB9G1hpNSY2XLtoh+Alr9K6C3D0hSn/jDg+AKpyARwgSp4dG0zpcFlRBjnJ0st8kkEC8JeYuf4w6pf3U9zlBltZXAQNmwVn2gGoxznVpuTyGGkjcmxFkX1PHejCTFAeA2WX0N0ZhpjtcEFGatimnW7+UKPRy03t8HY2eKT+OKJWb+p+9J9dTFe7uyPV7W5BpZhstvM9QvQXujSbw0BEZHeUAOtr9QqwipPtmdL5IbdQT0YUYoaZkXnOI/RWho+0StS8NzZgohSL3yCVZDYCHM3DHvjAgMBAAE=";
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function cifrarParaPC(obj){
+  const rsa = await crypto.subtle.importKey('spki', deB64(PC_CHAVE), {name:'RSA-OAEP', hash:'SHA-256'}, false, ['encrypt']);
+  const aes = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({name:'AES-GCM', iv}, aes, new TextEncoder().encode(JSON.stringify(obj)));
+  const k = await crypto.subtle.encrypt({name:'RSA-OAEP'}, rsa, await crypto.subtle.exportKey('raw', aes));
+  return {k:b64(k), iv:b64(iv), c:b64(c)};
+}
+let senhasDesenhadas = '';
+function desenharSenhas(lista){
+  const chave = JSON.stringify(lista || null);
+  if (chave === senhasDesenhadas) return;   // só redesenha quando muda (não apaga o que você está digitando)
+  senhasDesenhadas = chave;
+  $('snLista').innerHTML = !lista ? '<section class="card"><div class="vazio">O PC ainda não publicou os logins.</div></section>' :
+    lista.map((s, i) => `<section class="card"><h2>${esc(s.titulo)}</h2>
+      <div style="font-size:12.5px;color:var(--suave)">${s.tem_senha ? 'Senha salva no PC' : 'Sem senha salva'}</div>
+      <label for="snU${i}" style="display:block;font-size:12.5px;color:var(--suave);margin-top:10px">${esc(s.rotulo)}</label>
+      <div class="linha" style="margin-top:6px;max-width:420px"><input type="text" id="snU${i}" value="${esc(s.usuario)}" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <label for="snS${i}" style="display:block;font-size:12.5px;color:var(--suave);margin-top:10px">Nova senha</label>
+      <div class="linha" style="margin-top:6px;max-width:420px"><input type="password" id="snS${i}" data-senha autocomplete="new-password"><button class="b-prim" style="flex:none;padding:10px 18px" onclick="salvarSenha(${i}, ${q(s.servico)}, ${q(s.titulo)})">Salvar</button></div>
+    </section>`).join('');
+}
+async function salvarSenha(i, servico, titulo){
+  const m = $('snMsg'), diz = (t, cor) => { m.textContent = t; m.style.color = cor || ''; m.scrollIntoView({block:'nearest'}); };
+  const usuario = $('snU'+i).value.trim(), senha = $('snS'+i).value, central = $('snCentral').value;
+  if (!usuario) return diz('Preencha o usuário/e-mail.', 'var(--erro)');
+  if (!central) return diz('Digite a sua senha da Central.', 'var(--erro)');
+  if (!online) return diz('O PC está offline. Ligue o PC e tente de novo.', 'var(--erro)');
+  if (!confirm('Trocar o login de: ' + titulo + '\nUsuário: ' + usuario + (senha ? '' : '\n(senha atual mantida)') + '\n\nConfirmar?')) return;
+  diz('Enviando…');
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session) return sair();
+  let dados;
+  try { dados = await cifrarParaPC({servico, usuario, senha, central, email: session.user.email, ts: Date.now() / 1000}); }
+  catch (e) { return diz('Este navegador não conseguiu cifrar. Nada foi enviado.', 'var(--erro)'); }
+  const {data, error} = await sb.from('comandos').insert({acao:'tarefa', parametros:{tipo:'senha', dados}}).select('id').single();
+  if (error) return diz('Não enviado: ' + error.message, 'var(--erro)');
+  $('snS'+i).value = $('snCentral').value = '';
+  diz('Na fila. O PC pega em até 20 s.');
+  for (let n = 0; n < 60; n++) {
+    await new Promise(r => setTimeout(r, 3000));
+    const {data: c} = await sb.from('comandos').select('status,mensagem').eq('id', data.id).maybeSingle();
+    if (c && !['pendente','executando'].includes(c.status))
+      return diz(c.mensagem || c.status, c.status === 'concluido' ? 'var(--ok)' : 'var(--erro)');
+  }
+  diz('O PC não respondeu. Veja em "Rodadas e histórico".', 'var(--erro)');
+}
+
 async function atualizar(){
   const [{data:e, error:e1}, {data:c}] = await Promise.all([
     sb.from('pc_estado').select('*').eq('id',1).maybeSingle(),
     sb.from('comandos').select('*').order('id',{ascending:false}).limit(8)]);
   if (e1 && /JWT|auth/i.test(e1.message)) { return sair(); }
   desenhar(e); desenharCmds(c);
+  desenharSenhas(e && e.extras && e.extras.senhas);
 }
 
 // ------------------------------------------------ 06/12/2026: aba Rodar (de … até …, com etapas desmarcáveis)
