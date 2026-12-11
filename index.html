@@ -234,7 +234,7 @@
 <div id="telaApp" style="display:none">
   <header>
     <div class="logo">C</div><h1>Central CRK</h1>
-    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
     <span class="ref" id="refMes" style="display:none"></span>
     <span class="chip" id="chip">…</span>
     <button class="hbtn" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
@@ -250,6 +250,20 @@
         <a class="card mt-bt" href="https://claude.ai/artifact/D85kFXh4bwiuRTyXjSzkxu" target="_blank" rel="noopener"><b>Meta de FDS</b><span>Pontuação por vendedor</span><em>Abrir →</em></a>
         <a class="card mt-bt" href="https://claude.ai/artifact/JgAxNXpjexELeXq7RYjBqy" target="_blank" rel="noopener"><b>Meta de SKU x PDV</b><span>SKUs por ponto de venda</span><em>Abrir →</em></a>
       </div>
+    </div>
+    <div class="aba" id="aba-cadastro">
+      <div class="mt-cab"><h1>Fichas de cadastro</h1><small>Escolha a rede e os produtos. A ficha é salva na pasta Cadastros produtos AS\SAIDA do PC.</small></div>
+      <section class="card">
+        <div class="vazio" id="fcAviso">Esperando a lista do PC (até 5 min depois de ele ligar).</div>
+        <label>Rede<select id="fcRede"></select></label>
+        <div id="fcCampos"></div>
+        <label>Buscar produto<input id="fcBusca" type="search" placeholder="nome ou código" oninput="fcListar()"></label>
+        <div id="fcLista"></div>
+        <div id="fcSel" class="ex"></div>
+        <label class="linha"><input type="checkbox" id="fcEnviar" checked style="width:auto"> Mandar a ficha no meu WhatsApp</label>
+        <div class="linha" style="margin-top:12px"><button class="b-prim" onclick="fcGerar()">Gerar ficha</button></div>
+        <div class="res" id="msgFicha" style="white-space:pre-wrap"></div>
+      </section>
     </div>
     <div class="aba" id="aba-control">
       <div class="mt-cab"><h1>Control</h1><small>Automações do J-Control. Preencha antes a planilha projetos/control/baixa_clientes.xlsx, salve e feche.</small></div>
@@ -416,7 +430,7 @@
     </div>
     </main>
   </div>
-  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
 </div>
 
 <script>
@@ -437,7 +451,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes', ficha:'Ficha de cadastro'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -584,7 +598,7 @@ function desenharHoje(e){
 }
 
 // ------------------------------------------------ Fase 8: abas novas
-const GRUPOS = {metas:[['metas','Metas']], control:[['control','Control']], inicio:[['inicio','Hoje']],
+const GRUPOS = {metas:[['metas','Metas']], control:[['control','Control']], cadastro:[['cadastro','Cadastro']], inicio:[['inicio','Hoje']],
   rodar:[['rodar','Rodar'],['erros','Erros da atualização'],['rodadas','Histórico']],
   rel:[['rel','Relatórios e apresentações'],['fech','Fechamento do mês']],
   ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
@@ -602,6 +616,7 @@ function desenharExtras(x){
   const chave = JSON.stringify(x || null);
   if (chave === extrasDesenhado) return;   // só redesenha quando muda (não apaga o que você está escrevendo)
   extrasDesenhado = chave;
+  fcCarregar(x && x.fichas);
   if (!x) {
     const m = '<div style="color:var(--suave);font-size:13px">O PC ainda não mandou estas informações. Se durar mais de 5 min, falta rodar o SQL da Fase 8 no Supabase ou reiniciar o ouvinte.</div>';
     ['rrFav','apAuto','apMod','rvSt','asSt'].forEach(id => $(id).innerHTML = m);
@@ -680,6 +695,39 @@ function chipsSeg(lista, campo){
   return topo.map(sg => `<button class="${atual === sg ? 'on' : ''}" onclick='rrSet("${campo}", ${JSON.stringify(sg)})'>${sg === 'TT' ? 'Qualquer produto' : esc(sg)}</button>`).join('') +
     `<select onchange='rrSet("${campo}", this.value || null)'><option value="">${resto.includes(atual) ? '' : 'Outros…'}</option>${resto.map(sg => `<option ${atual === sg ? 'selected' : ''} value="${esc(sg)}">${esc(sg)}</option>`).join('')}</select>`;
 }
+// ---------- 10/12/2026: fichas de cadastro para as redes
+let FC = null, FCJSON = '';
+const FCSEL = new Set();
+function fcCarregar(f){
+  const j = JSON.stringify(f || null);
+  if (j === FCJSON) return;  // não apaga o que está sendo digitado a cada atualização
+  FCJSON = j; FC = f && f.produtos ? f : null;
+  $('fcAviso').textContent = f && f.erro ? 'Gerador de fichas: ' + f.erro : 'Esperando a lista do PC (até 5 min depois de ele ligar).';
+  $('fcAviso').style.display = FC ? 'none' : '';
+  if (!FC) return;
+  const rede = $('fcRede').value;
+  $('fcRede').innerHTML = FC.redes.map(r => `<option ${r === rede ? 'selected' : ''}>${esc(r)}</option>`).join('');
+  $('fcCampos').innerHTML = FC.campos.map(c => `<label>${esc(c.chave.replace(/_/g,' '))}<input data-campo="${esc(c.chave)}" value="${esc(c.valor)}" title="${esc(c.dica)}"></label>`).join('');
+  fcListar();
+}
+function fcListar(){
+  if (!FC) return;
+  const q = $('fcBusca').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const achados = q.length ? FC.produtos.filter(p => q.every(t => (p[0] + ' ' + p[1]).toLowerCase().includes(t))) : [];
+  $('fcLista').innerHTML = achados.slice(0, 30).map(p => `<label class="linha"><input type="checkbox" style="width:auto" ${FCSEL.has(p[0]) ? 'checked' : ''} onchange="fcMarcar('${esc(p[0])}', this.checked)"> ${esc(p[0])} · ${esc(p[1])}${p[2] === 'ATIVO' ? '' : ' <b>(' + esc(p[2]) + ')</b>'}</label>`).join('')
+    + (achados.length > 30 ? `<div class="vazio">Mais ${achados.length - 30} resultados: digite mais para filtrar.</div>` : '')
+    + (q.length && !achados.length ? '<div class="vazio">Nenhum produto encontrado.</div>' : '');
+  const nomes = Object.fromEntries(FC.produtos.map(p => [p[0], p[1]]));
+  $('fcSel').innerHTML = [...FCSEL].map(c => `<button title="Tirar" onclick="fcMarcar('${esc(c)}', false)">${esc(nomes[c] || c)} ✕</button>`).join('');
+}
+function fcMarcar(cod, sim){ sim ? FCSEL.add(cod) : FCSEL.delete(cod); fcListar(); }
+function fcGerar(){
+  if (!FC || !FCSEL.size) { alert('Busque e marque pelo menos um produto.'); return; }
+  const campos = Object.fromEntries([...document.querySelectorAll('#fcCampos input')].map(i => [i.dataset.campo, i.value]));
+  tarefa({tipo:'ficha', rede:$('fcRede').value, codigos:[...FCSEL], campos, enviar:$('fcEnviar').checked}, 'msgFicha',
+    `Gerar a ficha ${$('fcRede').value} com ${FCSEL.size} produto(s)?`);
+}
+
 function desenharRR(){
   const m = RRMETA;
   if (!m || m.erro) { $('rrTipos').innerHTML = `<span class="vazio">${esc(m && m.erro ? 'Base dos relatórios: ' + m.erro : 'Esperando as listas do PC (até 5 min depois de ele ligar).')}</span>`; return; }
