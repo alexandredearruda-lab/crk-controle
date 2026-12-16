@@ -361,7 +361,7 @@
         <div class="sec-cab"><div><div class="sobre">Relatórios rápidos</div><h2 class="grande">Monte a lista em 3 toques</h2></div><span class="meta-dir" id="rrBase"></span></div>
         <div class="claude-box">
           <div class="cb-cab"><span class="badge" style="background:var(--roxo-bg);color:var(--roxo)">Claude</span><b>Peça do seu jeito</b><small>o Claude marca os 3 passos para você conferir</small></div>
-          <div class="cb-linha"><input id="rrPedido" placeholder="Ex.: quem comprou Amstel nos últimos 3 meses e parou, só da Juliana" onkeydown="if(event.key==='Enter')rrClaude()"><button class="b-roxo" onclick="rrClaude()">Montar</button></div>
+          <div class="cb-linha"><input id="rrPedido" placeholder="Ex.: faturamento do SEMPRE VALE desde outubro · todos do AS, marcando os 10 maiores" onkeydown="if(event.key==='Enter')rrClaude()"><button class="b-roxo" onclick="rrClaude()">Montar</button></div>
         </div>
         <div class="passo"><span class="pn">1</span>O que você quer?</div>
         <div class="tiles" id="rrTipos"></div>
@@ -370,7 +370,12 @@
         <div id="rrSegBBox" style="display:none"><div class="passo sub">…e que NÃO comprou</div><div class="chips" id="rrSegsB"></div></div>
         <div class="passo"><span class="pn">3</span>De quem e de quando?</div>
         <div class="chips" id="rrSups"></div>
+        <div id="rrCliBox" style="display:none"><div class="passo sub">Rede (Grandes Redes) e segmento do cliente</div><div class="chips" id="rrRedes"></div><div class="chips" id="rrCanais" style="margin-top:8px"></div></div>
         <div class="chips" id="rrPer" style="margin-top:8px"></div>
+        <div class="passo sub">Mostrar</div>
+        <div class="chips" id="rrTop"></div>
+        <div class="passo sub">Medir por</div>
+        <div class="chips" id="rrMed"></div>
         <div class="frase" id="rrFrase"></div>
         <div class="linha"><select id="rrPara"></select></div>
         <label class="chk-claude"><input type="checkbox" id="rrLeitura" checked> Incluir a leitura do Claude (onde a lista se concentra e por onde começar)</label>
@@ -683,13 +688,13 @@ function mostrar(box, ok, msg){
 }
 // ---------- 03/12/2026: Relatório Rápido montado por botões (listas reais do PC)
 let RRMETA = null;
-const RRM = {receita:'perdidos', segmento:'RGB', segmento_b:null, supervisores:[], meses_base:3};
+const RRM = {receita:'perdidos', segmento:'RGB', segmento_b:null, supervisores:[], meses_base:3, medida:'hl', redes:[], canais:[], desde:null, top:0};  // 14/12/2026: redes/canais/desde/top para pedidos tipo "faturamento do SEMPRE VALE desde outubro" e "todos do AS com top 10"
 const RR_NOMES = {perdidos:['Pararam de comprar','compraram no período e não neste mês'], compradores:['Quem comprou','compradores do produto no período'],
   nao_comprou:['Ainda não compraram','carteira sem compra neste mês'], queda:['Caíram de volume','neste mês x média do período'],
-  novos:['Novos compradores','compraram agora, não antes'], cruzado:['Compra A, não B','oportunidade de mix'], maiores:['Maiores compradores','ranking de HL']};
+  novos:['Novos compradores','compraram agora, não antes'], cruzado:['Compra A, não B','oportunidade de mix'], maiores:['Maiores compradores','ranking de HL ou R$'], vendas:['Vendas por cliente','total no período, por rede ou segmento']};
 const RR_SEG_TOPO = ['TT','RGB','HNK','Amstel','Chopp','Premium','MainStream','Craft','HNK 600','RGB Premium'];
 let RRTXT = null;  // pedido do Claude com filtros que os botões não mostram (vendedor, cidade, canal)
-function rrSet(k, v){ RRTXT = null; if (k === 'supervisores') { const a = RRM.supervisores; RRM.supervisores = v === null ? [] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } else RRM[k] = v; desenharRR(); }
+function rrSet(k, v){ RRTXT = null; if (['supervisores','redes','canais'].includes(k)) { const a = RRM[k]; RRM[k] = v === null ? [] : a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } else RRM[k] = v; if (k === 'meses_base') RRM.desde = null; if (k === 'desde' && v) RRM.meses_base = null; desenharRR(); }
 function chipsSeg(lista, campo){
   const topo = RR_SEG_TOPO.filter(x => lista.includes(x)), resto = lista.filter(x => !topo.includes(x)), atual = RRM[campo];
   return topo.map(sg => `<button class="${atual === sg ? 'on' : ''}" onclick='rrSet("${campo}", ${JSON.stringify(sg)})'>${sg === 'TT' ? 'Qualquer produto' : esc(sg)}</button>`).join('') +
@@ -741,16 +746,28 @@ function desenharRR(){
     (m.supervisores || []).map(sp => `<button class="${RRM.supervisores.includes(sp.valor) ? 'on' : ''}" onclick="rrSet('supervisores','${esc(sp.valor)}')">${esc(sp.nome)}</button>`).join('');
   const usaPer = !['nao_comprou'].includes(RRM.receita);
   $('rrPer').style.display = usaPer ? '' : 'none';
-  $('rrPer').innerHTML = [[1,'Último mês'],[3,'Últimos 3 meses'],[6,'Últimos 6 meses']].map(([n,t]) => `<button class="${RRM.meses_base === n ? 'on' : ''}" onclick="rrSet('meses_base', ${n})">${t}</button>`).join('');
-  const seg = RRM.segmento === 'TT' ? 'qualquer produto' : RRM.segmento, per = RRM.meses_base === 1 ? 'no último mês' : `nos últimos ${RRM.meses_base} meses`;
+  const mesesSel = (m.meses || []).map(x => ({v: x.valor || x.nome, n: x.nome}));
+  $('rrPer').innerHTML = [[1,'Último mês'],[3,'Últimos 3 meses'],[6,'Últimos 6 meses']].map(([n,t]) => `<button class="${RRM.meses_base === n ? 'on' : ''}" onclick="rrSet('meses_base', ${n})">${t}</button>`).join('')
+    + (mesesSel.length ? `<select onchange='rrSet("desde", this.value || null)'><option value="">${RRM.desde ? 'Desde…' : 'Desde o mês…'}</option>${mesesSel.map(x => `<option ${RRM.desde === x.v ? 'selected' : ''} value="${esc(x.v)}">desde ${esc(x.n)} até hoje</option>`).join('')}</select>` : '');
+  const redes = m.redes || [], canais = m.canais || [];
+  $('rrCliBox').style.display = redes.length || canais.length ? '' : 'none';
+  $('rrRedes').innerHTML = redes.length ? `<button class="${RRM.redes.length ? '' : 'on'}" onclick="rrSet('redes', null)">Todas as redes</button>` + redes.map(r => `<button class="${RRM.redes.includes(r) ? 'on' : ''}" onclick='rrSet("redes", ${JSON.stringify(r)})'>${esc(r)}</button>`).join('') : '';
+  $('rrCanais').innerHTML = canais.length ? `<button class="${RRM.canais.length ? '' : 'on'}" onclick="rrSet('canais', null)">Todos os segmentos</button>` + canais.map(c => `<button class="${RRM.canais.includes(c) ? 'on' : ''}" onclick='rrSet("canais", ${JSON.stringify(c)})'>${esc(c)}</button>`).join('') : '';
+  $('rrTop').innerHTML = [[0,'Todos'],[10,'Todos, marcando os 10 maiores'],[-10,'Só os 10 maiores']].map(([n,t]) => `<button class="${RRM.top === n ? 'on' : ''}" onclick="rrSet('top', ${n})">${t}</button>`).join('');
+  $('rrMed').innerHTML = [['hl','Volume (HL)'],['fat','Faturamento (R$)']].map(([v,t]) => `<button class="${RRM.medida === v ? 'on' : ''}" onclick="rrSet('medida','${v}')">${t}</button>`).join('');
+  const fat = RRM.medida === 'fat';
+  const seg = RRM.segmento === 'TT' ? 'qualquer produto' : RRM.segmento, per = RRM.desde ? `desde ${(mesesSel.find(x => x.v === RRM.desde) || {n:RRM.desde}).n} até hoje` : RRM.meses_base === 1 ? 'no último mês' : `nos últimos ${RRM.meses_base} meses`;
   const quem = RRM.supervisores.length ? ' · supervisor ' + RRM.supervisores.map(v => ((m.supervisores||[]).find(x => x.valor === v) || {nome:v}).nome).join(', ') : ' · todos os supervisores';
   const F = {perdidos:`Clientes que compraram <b>${esc(seg)}</b> ${per} e <b>não compraram neste mês</b>`, compradores:`Clientes que compraram <b>${esc(seg)}</b> ${per}`,
-    nao_comprou:`Carteira que <b>ainda não comprou ${esc(seg)}</b> neste mês`, queda:`Clientes com <b>queda de ${esc(seg)}</b> neste mês x média ${per}`,
+    nao_comprou:`Carteira que <b>ainda não comprou ${esc(seg)}</b> neste mês`, queda:`Clientes com <b>queda ${fat ? 'de faturamento' : 'de volume'} de ${esc(seg)}</b> neste mês x média ${per}`,
     novos:`<b>Novos compradores</b> de ${esc(seg)} (compraram agora e não ${per})`, cruzado:`Compraram <b>${esc(seg)}</b> e <b>não compraram ${esc(RRM.segmento_b || '…')}</b> ${per}`,
-    maiores:`<b>Maiores compradores</b> de ${esc(seg)} ${per}`};
-  $('rrFrase').innerHTML = (F[RRM.receita] || '') + esc(quem);
+    maiores:`<b>Maiores compradores</b> de ${esc(seg)} ${per} <b>${fat ? 'em faturamento (R$)' : 'em volume (HL)'}</b>`,
+    vendas:`<b>Vendas ${fat ? 'em faturamento (R$)' : 'em volume (HL)'}</b> de ${esc(seg)} por cliente ${per}`};
+  const filtCli = (RRM.redes.length ? ' · rede ' + RRM.redes.join(', ') : '') + (RRM.canais.length ? ' · segmento ' + RRM.canais.join(', ') : '')
+    + (RRM.top > 0 ? ` · marcando os ${RRM.top} maiores` : RRM.top < 0 ? ` · só os ${-RRM.top} maiores` : '');
+  $('rrFrase').innerHTML = (F[RRM.receita] || '') + esc(quem + filtCli) + (['queda','maiores','vendas'].includes(RRM.receita) ? '' : (fat ? ' · valores em R$' : ' · valores em HL'));
 }
-function rrParams(){ return {receita:RRM.receita, segmento:RRM.segmento, segmento_b:RRM.segmento_b, supervisores:RRM.supervisores, meses_base:RRM.meses_base}; }
+function rrParams(){ return {receita:RRM.receita, segmento:RRM.segmento, segmento_b:RRM.segmento_b, supervisores:RRM.supervisores, meses_base:RRM.meses_base, medida:RRM.medida, redes:RRM.redes, canais:RRM.canais, desde:RRM.desde, top:RRM.top}; }
 function rrClaude(){
   const t = $('rrPedido').value.trim();
   if (t.length < 5) { $('rrPedido').focus(); return; }
@@ -758,7 +775,8 @@ function rrClaude(){
     if (!ok) return 'Não entendi o pedido: ' + msg;
     let j; try { j = JSON.parse(msg); } catch (e) { return msg; }
     RRM.receita = j.receita; RRM.segmento = j.segmento || 'TT'; RRM.segmento_b = j.segmento_b || null;
-    RRM.supervisores = (j.supervisores || []).map(String); RRM.meses_base = [1,3,6].includes(j.meses_base) ? j.meses_base : 3;
+    RRM.supervisores = (j.supervisores || []).map(String); RRM.meses_base = [1,3,6].includes(j.meses_base) ? j.meses_base : 3; RRM.medida = j.medida === 'fat' ? 'fat' : 'hl';
+    RRM.redes = (j.redes || []).map(String); RRM.canais = (j.canais || []).map(String); RRM.desde = j.desde || null; RRM.top = Number(j.top) || 0; if (RRM.desde) RRM.meses_base = null;
     desenharRR();
     RRTXT = Object.keys(j.fora_da_tela || {}).length ? t : null;
     let out = `Montei: ${j.descricao}\n→ ${j.total} PDVs. Confira os passos abaixo e clique em Gerar Excel.`;
