@@ -209,6 +209,14 @@
     #aba-inicio > *{grid-column:1/-1}
     #aba-inicio > section:nth-of-type(2),#aba-inicio > section:nth-of-type(3){grid-column:auto;align-self:stretch}
   }
+  /* 22/12/2026: aba Atualização diária (quais relatórios entram na rodada) */
+  .rl-it{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border:1px solid var(--borda);border-radius:12px;margin-bottom:6px;cursor:pointer}
+  .rl-it.mudou{border-color:var(--aviso);background:var(--aviso-bg)} .rl-it.fixo{cursor:default}
+  .rl-it input{width:20px;height:20px;accent-color:var(--verde);flex:none;margin:1px 0 0}
+  .rl-it .t{flex:1;min-width:0;font-size:14px} .rl-it small{display:block;color:var(--suave);font-size:12px;line-height:1.45;margin-top:2px}
+  .rl-barra{position:sticky;bottom:12px;z-index:5;box-shadow:0 6px 24px #00521a33}
+  .rl-barra ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+  @media (max-width:860px){ .rl-barra{bottom:calc(76px + env(safe-area-inset-bottom))} }
 </style>
 </head>
 <body>
@@ -322,6 +330,7 @@
           <button onclick="rdFaixa('at','ri')">Do Atualizador em diante</button>
           <button onclick="rdFaixa('ci','ri')">Só as entregas (CI em diante)</button>
           <button onclick="rdFaixa('at','at')">Só o Atualizador</button>
+          <button onclick="abrir('atual')">Escolher os relatórios →</button>
         </div>
         <div class="rd-sel">
           <label>Começar em<select id="rdDe" onchange="rdSel('de')"></select></label>
@@ -396,6 +405,29 @@
       </section>
     </div>
 
+    <!-- 22/12/2026: aba Atualização diária -->
+    <div class="aba" id="aba-atual">
+      <section class="card">
+        <div class="at-cab"><h1>Relatórios da atualização</h1><span class="dir" id="rlDir"></span></div>
+        <p class="vazio" style="margin:8px 0 0">Marque o que deve ser atualizado todo dia e toque em Salvar. Tirar um relatório não apaga o arquivo: ele só para de ser atualizado e de ser enviado.</p>
+      </section>
+      <section class="card"><h2 id="rlOnTit">Na atualização</h2><div id="rlOn"></div></section>
+      <section class="card"><h2 id="rlOffTit">Fora da atualização</h2><div id="rlOff"></div></section>
+      <section class="card rl-barra" id="rlBarra" style="display:none"><b id="rlResumo"></b><ul id="rlEfeitos"></ul>
+        <div class="linha"><button class="b-prim" id="rlSalvar" onclick="rlSalvar()">Salvar</button><button onclick="rlDesfazer()">Desfazer</button></div>
+      </section>
+      <div class="res" id="rlRes"></div>
+      <section class="card"><details><summary>Cadastrar um arquivo novo</summary>
+        <p class="vazio" style="margin:0 0 12px">Para um arquivo do Excel que a automação ainda não conhece. Ele entra em "Fora da atualização"; depois é só marcar e salvar.</p>
+        <label>Nome na lista<input type="text" id="rnNome" maxlength="40" placeholder="ex.: Ruptura de estoque"></label>
+        <label style="display:block;margin-top:10px">Parte do nome do arquivo<input type="text" id="rnContem" placeholder="ex.: ruptura de estoque"></label>
+        <p class="vazio" style="margin:4px 0 0">Sem o número e o nome do mês, para continuar valendo no mês seguinte.</p>
+        <label style="display:block;margin-top:10px">Pasta no PC (vazio = pasta do mês dos relatórios)<input type="text" id="rnPasta"></label>
+        <div class="linha"><button onclick="rnEnviar(false)">1. Conferir</button><button class="b-prim" onclick="rnEnviar(true)">2. Cadastrar</button></div>
+        <div class="res" id="rnRes"></div>
+      </details></section>
+    </div>
+
     <div class="aba" id="aba-fech">
       <div class="grid2">
       <section class="card"><h2>Remuneração Variável</h2><div id="rvSt"></div>
@@ -456,7 +488,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes', ficha:'Ficha de cadastro'};
+const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes', ficha:'Ficha de cadastro', relatorios_prog:'Relatórios da atualização', relatorios_novo:'Cadastro de relatório'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -537,7 +569,8 @@ function desenhar(e){
   desenharHoje(e);
   desenharAgendas(e.agendas || {});
   desenharAtualizacao(e);
-  const {atualizacao, ...semAt} = e.extras || {};  // 06/12: a parte da atualização muda a cada ciclo; não redesenha o resto
+  desenharRelatorios((e.extras || {}).relatorios);
+  const {atualizacao, relatorios, ...semAt} = e.extras || {};  // 06/12: a parte da atualização muda a cada ciclo; não redesenha o resto
   desenharExtras(e.extras ? semAt : e.extras);
 }
 
@@ -605,7 +638,7 @@ function desenharHoje(e){
 // ------------------------------------------------ Fase 8: abas novas
 const GRUPOS = {metas:[['metas','Metas']], control:[['control','Control']], cadastro:[['cadastro','Cadastro']], inicio:[['inicio','Hoje']],
   rodar:[['rodar','Rodar'],['erros','Erros da atualização'],['rodadas','Histórico']],
-  rel:[['rel','Relatórios e apresentações'],['fech','Fechamento do mês']],
+  rel:[['rel','Relatórios e apresentações'],['atual','Atualização diária'],['fech','Fechamento do mês']],
   ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
 function abrir(a){
   const g = Object.keys(GRUPOS).find(k => GRUPOS[k].some(([id]) => id === a));
@@ -656,8 +689,97 @@ function desenharExtras(x){
     : '<div style="color:var(--suave);font-size:13px">Ainda não rodou.</div>';
 }
 
+// ------------------------------------------------ 22/12/2026: aba Atualização diária
+// RLM guarda só o que você mudou e o PC ainda não confirmou. O pedido leva só esses nomes, nunca a lista inteira.
+let RL = null, rlDesenhado = '', rlEnviando = false;
+const RLM = new Map();
+const rlAcha = n => RL.itens.find(r => r.nome === n);
+const rlNoPC = r => r.dias.length > 0;
+const rlVai = r => RLM.has(r.nome) ? RLM.get(r.nome) : rlNoPC(r);
+const rlMarca = (r, v) => v === rlNoPC(r) ? RLM.delete(r.nome) : RLM.set(r.nome, v);
+function rlToggle(i){
+  const r = RL.itens[i], v = !rlVai(r);
+  if (r.base || rlEnviando) return;
+  $('rlRes').className = 'res';
+  rlMarca(r, v);
+  // quem lê este sai junto; e este só volta com os que ele lê
+  if (v) r.depende.map(rlAcha).filter(Boolean).forEach(d => rlMarca(d, true));
+  else RL.itens.filter(o => o.depende.includes(r.nome)).forEach(o => rlMarca(o, false));
+  desenharRelatorios(RL);
+}
+function rlDesfazer(){ RLM.clear(); $('rlRes').className = 'res'; desenharRelatorios(RL); }
+function rlEfeitos(){
+  const ef = [], lista = a => a.join(', ');
+  const saem = RL.itens.filter(r => rlNoPC(r) && !rlVai(r)), entram = RL.itens.filter(r => !rlNoPC(r) && rlVai(r));
+  for (const r of saem) {
+    const por = r.depende.filter(d => saem.some(s => s.nome === d));
+    if (por.length) ef.push(`${r.nome} sai junto porque lê o ${lista(por)}.`);
+    const para = [r.whatsapp.length ? 'WhatsApp de ' + lista(r.whatsapp) : '', r.email.length ? `e-mail "${lista(r.email)}"` : ''].filter(Boolean);
+    if (para.length) ef.push(`${r.nome} deixa de ir no ${para.join(' e no ')}.`);
+    if (r.usos.length) ef.push(`${r.nome} também alimenta: ${lista(r.usos)}.`);
+  }
+  for (const r of entram) {
+    const quem = RL.itens.filter(o => rlVai(o) && o.depende.includes(r.nome) && entram.includes(o));
+    if (quem.length) ef.push(`${r.nome} entra junto porque o ${lista(quem.map(o => o.nome))} lê ele.`);
+    ef.push(r.whatsapp.length || r.email.length ? `${r.nome} volta a ser enviado para: ${lista([...r.whatsapp, ...r.email.map(x => 'e-mail ' + x)])}.`
+      : `${r.nome} será atualizado, mas não está na lista de envio de ninguém.`);
+  }
+  // quem ficaria sem nenhum relatório: a etapa de envio marca erro todo dia
+  for (const [campo, nome] of [['whatsapp','WhatsApp'],['email','E-mail']])
+    for (const c of new Set(saem.flatMap(r => r[campo])))
+      if (!RL.itens.some(r => r[campo].includes(c) && rlVai(r))) ef.push(`ATENÇÃO: ${nome} "${c}" fica sem nenhum relatório e vai marcar erro todo dia.`);
+  return {saem, entram, ef};
+}
+function desenharRelatorios(x){
+  if (!x || !x.itens) {
+    $('rlOn').innerHTML = `<span class="vazio">${x && x.erro ? 'O PC não conseguiu montar a lista: ' + esc(x.erro) : 'O PC ainda não mandou a lista. Se durar mais de 15 min, reinicie o ouvinte.'}</span>`;
+    $('rlOff').innerHTML = ''; $('rlBarra').style.display = 'none'; RL = null; rlDesenhado = ''; return;
+  }
+  RL = x;
+  for (const n of [...RLM.keys()]) { const r = rlAcha(n); if (!r || rlNoPC(r) === RLM.get(n)) RLM.delete(n); }   // o PC já aplicou
+  const chave = JSON.stringify([x, [...RLM], rlEnviando]);
+  if (chave === rlDesenhado) return;
+  rlDesenhado = chave;
+  const linha = (r, i) => {
+    const vai = rlVai(r), envio = [...r.whatsapp, ...r.email.map(e => 'e-mail ' + e)];
+    const dias = rlNoPC(r) && r.dias.length < x.dias.length ? 'só ' + r.dias.join(', ').toLowerCase() : '';
+    const inf = [dias, r.quando ? 'última atualização ' + hora(r.quando) + (r.status && r.status !== 'OK' ? ' (' + r.status + ')' : '') : 'nunca atualizado',
+      r.depende.length ? 'lê: ' + r.depende.join(', ') : ''].filter(Boolean).join(' · ');
+    return `<label class="rl-it ${RLM.has(r.nome) ? 'mudou' : ''} ${r.base ? 'fixo' : ''}"><input type="checkbox" ${vai ? 'checked' : ''} ${r.base || rlEnviando ? 'disabled' : ''} onchange="rlToggle(${i})">
+      <span class="t"><b>${esc(r.nome)}</b><small>${esc(inf)}</small><small>${envio.length ? 'Vai para: ' + esc(envio.join(', ')) : 'Ninguém recebe'}</small></span>
+      ${r.base ? '<span class="badge ci" title="Os outros relatórios dependem dele">fixo</span>' : RLM.has(r.nome) ? `<span class="badge av">${vai ? 'vai entrar' : 'vai sair'}</span>` : ''}</label>`;
+  };
+  // a posição na tela segue o que está gravado no PC, para a linha não pular ao marcar
+  const on = [], off = [];
+  x.itens.forEach((r, i) => (rlNoPC(r) ? on : off).push(linha(r, i)));
+  $('rlOnTit').textContent = `Na atualização (${on.length}), na ordem em que rodam`;
+  $('rlOffTit').textContent = `Fora da atualização (${off.length})`;
+  $('rlOn').innerHTML = on.join('') || '<span class="vazio">Nenhum.</span>';
+  $('rlOff').innerHTML = off.join('') || '<span class="vazio">Nenhum.</span>';
+  $('rlDir').textContent = `${on.length} de ${x.itens.length} relatórios`;
+  const {saem, entram, ef} = rlEfeitos();
+  $('rlBarra').style.display = RLM.size ? '' : 'none';
+  $('rlResumo').textContent = [entram.length ? 'Entra: ' + entram.map(r => r.nome).join(', ') : '', saem.length ? 'Sai: ' + saem.map(r => r.nome).join(', ') : ''].filter(Boolean).join(' · ');
+  $('rlEfeitos').innerHTML = ef.map(t => `<li ${t.startsWith('ATENÇÃO') ? 'style="color:var(--erro);font-weight:600"' : ''}>${esc(t)}</li>`).join('');
+  $('rlSalvar').disabled = rlEnviando; $('rlSalvar').textContent = rlEnviando ? 'Salvando…' : 'Salvar';
+}
+async function rlSalvar(){
+  if (!RLM.size || rlEnviando) return;
+  const {ef} = rlEfeitos();
+  const livre = () => { rlEnviando = false; desenharRelatorios(RL); };
+  const foi = await tarefa({tipo:'relatorios_prog', mudancas:Object.fromEntries(RLM)}, 'rlRes', $('rlResumo').textContent + '\n\n' + ef.map(t => '• ' + t).join('\n'),
+    (ok, msg) => { livre(); return msg; }, false, livre);
+  if (foi) { rlEnviando = true; desenharRelatorios(RL); }
+}
+function rnEnviar(gravar){
+  const v = id => $(id).value.trim(), nome = v('rnNome'), contem = v('rnContem');
+  if (!nome || !contem) return mostrar($('rnRes'), false, 'Preencha o nome na lista e a parte do nome do arquivo.');
+  tarefa({tipo:'relatorios_novo', nome, contem, pasta:v('rnPasta'), gravar}, 'rnRes', `Cadastrar "${nome}" na lista de relatórios?`,
+    (ok, msg) => { if (ok && gravar) ['rnNome','rnContem','rnPasta'].forEach(id => $(id).value = ''); return msg; }, !gravar);
+}
+
 // pedido ao PC e espera o resultado (o PC devolve só um texto curto)
-async function tarefa(parametros, caixa, aviso, aoTerminar, semConfirmar){
+async function tarefa(parametros, caixa, aviso, aoTerminar, semConfirmar, semResposta){
   let txt = aviso || TAREFA[parametros.tipo];
   if (!online) txt += '\n\nATENÇÃO: o PC está offline. O pedido expira em 10 min se ele não voltar.';
   if (ocupado) txt += '\n\nTem rodada em andamento: o PC vai recusar.';
@@ -676,10 +798,11 @@ async function tarefa(parametros, caixa, aviso, aoTerminar, semConfirmar){
       return mostrar(box, c.status === 'concluido', c.mensagem || c.status);
     }
     if (c) box.textContent = c.status === 'executando' ? 'O PC está fazendo…' : 'Na fila do PC…';
-    if (Date.now() - t0 > 12 * 60000) return mostrar(box, false, 'Sem resposta do PC. Veja em Comandos recentes.');
+    if (Date.now() - t0 > 12 * 60000) { if (semResposta) semResposta(); return mostrar(box, false, 'Sem resposta do PC. Veja em Comandos recentes.'); }
     setTimeout(passo, 3000);
   };
   setTimeout(passo, 3000);
+  return true;
 }
 function mostrar(box, ok, msg){
   box.className = 'res ' + (ok ? 'ok' : 'er');
