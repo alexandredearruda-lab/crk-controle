@@ -240,6 +240,7 @@
 </div>
 
 <div id="telaApp" style="display:none">
+  <button id="novaVersao" class="b-prim" style="display:none;width:100%;border-radius:0" onclick="location.reload()">Saiu uma versão nova da Central. Toque para atualizar.</button>
   <header>
     <div class="logo">C</div><h1>Central CRK</h1>
     <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
@@ -306,6 +307,7 @@
           <div class="faixa">
             <button style="flex:1" onclick="abrir('rodar')">Escolher de onde até onde rodar →</button>
             <button style="flex:1" onclick="abrir('erros')">Ver erros da atualização →</button>
+            <button style="flex:1 0 100%" onclick="abrir('atual')">Escolher os relatórios que atualizam →</button>
           </div>
           <div class="msg" id="msgCmd"></div>
         </section>
@@ -1226,6 +1228,23 @@ abrir('inicio');
 iniciar();
 setInterval(() => { if ($('telaApp').style.display === 'block' && !document.hidden) atualizar(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && $('telaApp').style.display === 'block') atualizar(); });
+// 22/12/2026: aba deixada aberta não via a versão nova. Compara o ETag da página publicada com o de quando abriu:
+// na tela Hoje recarrega sozinha; nas outras só avisa, para não apagar o que está sendo preenchido.
+let etagPagina = null;
+async function conferirVersao(){
+  if (document.hidden) return;
+  try {
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'}), t = r.ok && r.headers.get('etag');
+    if (!t) return;
+    if (!etagPagina) { etagPagina = t; return; }
+    if (t === etagPagina) return;
+    if ($('aba-inicio').classList.contains('on') && !$('perg').value && $('telaApp').style.display === 'block') location.reload();
+    else $('novaVersao').style.display = '';
+  } catch (e) { /* sem internet: tenta na próxima */ }
+}
+conferirVersao();
+setInterval(conferirVersao, 5 * 60000);
+document.addEventListener('visibilitychange', conferirVersao);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
