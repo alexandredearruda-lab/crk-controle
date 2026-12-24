@@ -191,7 +191,7 @@
   .mt-bt{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--texto)}
   .mt-bt:hover{border-color:var(--verde)} .mt-bt b{font-size:17px} .mt-bt span{color:var(--suave);font-size:13px}
   .mt-bt em{font-style:normal;font-weight:600;color:var(--verde);margin-top:8px}
-  @media (max-width:860px){ nav.cima{display:none} nav.baixo{grid-template-columns:repeat(6,1fr)!important} .mt-grade{grid-template-columns:1fr} }
+  @media (max-width:860px){ nav.cima{display:none} nav.baixo{grid-template-columns:repeat(4,1fr)!important} .mt-grade{grid-template-columns:1fr} }
   /* 10/12/2026: verde, cartões com destaque e tela cheia */
   header{background:#00521a;color:#fff;border-color:#00521a}
   header .logo{background:#fff;color:#00521a} header .ref{background:#ffffff26}
@@ -243,7 +243,7 @@
   <button id="novaVersao" class="b-prim" style="display:none;width:100%;border-radius:0" onclick="location.reload()">Saiu uma versão nova da Central. Toque para atualizar.</button>
   <header>
     <div class="logo">C</div><h1>Central CRK</h1>
-    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+    <nav class="cima" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="rotina2">Rotina 2</button><button data-g="ajustes">Sistema</button></nav>
     <span class="ref" id="refMes" style="display:none"></span>
     <span class="chip" id="chip">…</span>
     <button class="hbtn" onclick="comando('rodar',['bi','mc','at','ci','wa','sc'])">▶ Rodar tudo</button>
@@ -430,6 +430,19 @@
       </details></section>
     </div>
 
+    <!-- 24/12/2026: aba Rotina 2 (rotina2.py): bancos novos e os relatórios ligados a eles -->
+    <div class="aba" id="aba-rotina2">
+      <section class="card">
+        <div class="at-cab"><h1>Rotina 2</h1><span class="dir" id="r2Dir"></span></div>
+        <p class="vazio" style="margin:8px 0 0">Atualiza os 5 bancos e depois os 12 relatórios da pasta nova, na ordem certa. Só começa se todos os arquivos do robô forem de hoje e nada estiver aberto no Excel.</p>
+        <div class="linha" style="max-width:320px"><button class="b-prim" id="r2Btn" onclick="r2Rodar()">Atualizar agora</button></div>
+        <div class="res" id="r2Res"></div>
+      </section>
+      <section class="card"><h2>Horário</h2><div id="r2Agenda"></div><div class="msg" id="r2MsgAg"></div></section>
+      <section class="card"><h2>Relatório de rodagem</h2><div id="r2Rel"></div></section>
+      <section class="card"><h2>Últimas execuções</h2><div id="r2Hist"></div></section>
+    </div>
+
     <div class="aba" id="aba-fech">
       <div class="grid2">
       <section class="card"><h2>Remuneração Variável</h2><div id="rvSt"></div>
@@ -469,7 +482,7 @@
     </div>
     </main>
   </div>
-  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="ajustes">Sistema</button></nav>
+  <nav class="baixo" aria-label="Menu"><button data-g="inicio">Hoje</button><button data-g="metas">Metas</button><button data-g="control">Control</button><button data-g="cadastro">Cadastro</button><button data-g="rodar">Rodar</button><button data-g="rel">Relatórios</button><button data-g="rotina2">Rotina 2</button><button data-g="ajustes">Sistema</button></nav>
 </div>
 
 <script>
@@ -490,7 +503,7 @@ const CADEIA = [['bi','BI (Qlik)'],['mc','MasterCross'],['at','Atualizador'],['c
   ['sc','SCRUM Forms'],['re','Resumo executivo'],['ri','Resumo de indicadores']];
 const NOMES = Object.fromEntries([...ETAPAS,['ri','Resumo de indicadores'],['pm','Mapa Térmico (COM23)'],['ph','Heishop (COM30)'],['as','Assessment'],['rv','Remuneração Variável']]);
 const ACAO = {rodar:'Rodar', pauta:'Mandar pauta', email:'Enviar e-mails', parar:'Parar rodada', reenviar_whatsapp:'Reenviar WhatsApp', agenda:'Agendamento', tarefa:'Pedido'};
-const TAREFA = {perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes', ficha:'Ficha de cadastro', relatorios_prog:'Relatórios da atualização', relatorios_novo:'Cadastro de relatório'};
+const TAREFA = {rotina2:'Rotina 2', perguntar:'Pergunta ao Claude', rr_previa:'Prévia de relatório', rr_gerar:'Relatório rápido', rr_entender:'Claude monta o relatório', deck:'Deck de indicadores', modelo:'Modelo de apresentação', rv_pdfs:'PDFs da RV', assessment:'Assessment', senha:'Troca de senha', control_conferir:'Control: conferir planilha', control_executar:'Control: baixa e transferência', control_entrar:'Control: entrar no sistema', control_base:'Control: base de clientes', ficha:'Ficha de cadastro', relatorios_prog:'Relatórios da atualização', relatorios_novo:'Cadastro de relatório'};
 const ST = {pendente:['ci','na fila'], executando:['az','rodando'], concluido:['ok','ok'], erro:['er','erro'], recusado:['av','recusado'], expirado:['ci','expirou']};
 let estado = null, online = false, ocupado = false;
 
@@ -572,7 +585,8 @@ function desenhar(e){
   desenharAgendas(e.agendas || {});
   desenharAtualizacao(e);
   desenharRelatorios((e.extras || {}).relatorios);
-  const {atualizacao, relatorios, ...semAt} = e.extras || {};  // 06/12: a parte da atualização muda a cada ciclo; não redesenha o resto
+  desenharRotina2((e.extras || {}).rotina2);
+  const {atualizacao, relatorios, rotina2, ...semAt} = e.extras || {};  // 06/12: a parte da atualização muda a cada ciclo; não redesenha o resto
   desenharExtras(e.extras ? semAt : e.extras);
 }
 
@@ -613,6 +627,8 @@ function desenharHoje(e){
   $('agora').textContent = lin;
   // precisa de você
   const al = [];
+  const r2 = ((e.extras || {}).rotina2 || {}).ultima;
+  if (r2 && r2.inicio.slice(0,10) === hojeISO() && ['parou','falhas'].includes(r2.situacao)) al.push([r2.situacao === 'parou' ? 'er' : 'av', r2.situacao === 'parou' ? 'Rotina 2 parou' : 'Rotina 2 com falhas', r2.motivo, `<button onclick="abrir('rotina2')">Ver</button>`]);
   if (!online) al.push(['er','PC sem sinal','Comandos ficam na fila por 10 min.','']);
   const wa = (e.etapas||{}).wa || {}, waHoje = (wa.quando||'').startsWith(hj);
   const falhas = waHoje ? (wa.itens||[]).filter(i => !i.ok) : [];
@@ -641,7 +657,7 @@ function desenharHoje(e){
 const GRUPOS = {metas:[['metas','Metas']], control:[['control','Control']], cadastro:[['cadastro','Cadastro']], inicio:[['inicio','Hoje']],
   rodar:[['rodar','Rodar'],['erros','Erros da atualização'],['rodadas','Histórico']],
   rel:[['rel','Relatórios e apresentações'],['atual','Atualização diária'],['fech','Fechamento do mês']],
-  ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
+  rotina2:[['rotina2','Rotina 2']], ajustes:[['ajustes','Console e conta'],['agenda','Agenda'],['senhas','Senhas']]};
 function abrir(a){
   const g = Object.keys(GRUPOS).find(k => GRUPOS[k].some(([id]) => id === a));
   document.querySelectorAll('nav [data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === g));
@@ -941,6 +957,7 @@ async function perguntar(){
 function rvPdfs(){ tarefa({tipo:'rv_pdfs'}, 'rvRes', 'Gerar os PDFs individuais da RV.\nEles ficam SÓ na pasta do PC, nada é enviado.\nSe o validador tiver erro, o PC não gera.'); }
 function assessment(){ tarefa({tipo:'assessment', excel:$('asExcel').checked}, 'asRes', 'Rodar o Assessment do mês' + ($('asExcel').checked ? ' + ferramentas Excel' : '')); }
 
+function msgAgenda(txt, ok){ for (const id of ['msgAg','r2MsgAg']) { $(id).textContent = txt; $(id).style.color = ok ? 'var(--ok)' : 'var(--erro)'; } }
 let agDesenhada = '';
 // 06/12/2026: dias da semana por tarefa (chips) e "pular só uma data"
 const SEMANA = [['MON','Seg'],['TUE','Ter'],['WED','Qua'],['THU','Qui'],['FRI','Sex'],['SAT','Sáb'],['SUN','Dom']];
@@ -956,7 +973,7 @@ function agDia(k, d){
 }
 function desenharAgendas(ag){
   const ordem = ['rodada','pauta','email','assessment','rv','ouvinte'];
-  const html = ordem.filter(k => ag[k]).map(k => {
+  const cartao = k => {
     const a = ag[k];
     if (!a.existe) return `<div class="ag"><div class="l"><b>${esc(a.nome)}</b><span class="badge ci">não agendado</span></div></div>`;
     if (agDias[k] && agDias[k].join() === (a.dias || []).join()) delete agDias[k];   // o PC já aplicou
@@ -977,19 +994,41 @@ function desenharAgendas(ag){
     }
     return `<div class="ag"><div class="l"><b>${esc(a.nome)}</b>${pul.includes(hojeISO()) ? '<span class="badge av">pulada hoje</span>' : ''}<span class="badge ${a.ativa ? 'ok' : 'er'}">${a.ativa ? 'ligado' : 'desligado'}</span></div>
       <small>${esc(info)}</small>${ctl}</div>`;
-  }).join('') || '<div style="color:var(--suave);font-size:13px">O PC ainda não mandou os agendamentos.</div>';
+  };
+  const semAg = '<div style="color:var(--suave);font-size:13px">O PC ainda não mandou os agendamentos.</div>';
+  const html = ordem.filter(k => ag[k]).map(cartao).join('') || semAg, html2 = ag.rotina2 ? cartao('rotina2') : semAg;
   // não redesenha enquanto você está digitando um horário ou uma data
-  if (html !== agDesenhada && !(document.activeElement && ['time','date'].includes(document.activeElement.type))) {
-    $('agendas').innerHTML = html; agDesenhada = html;
+  if (html + html2 !== agDesenhada && !(document.activeElement && ['time','date'].includes(document.activeElement.type))) {
+    $('agendas').innerHTML = html; $('r2Agenda').innerHTML = html2; agDesenhada = html + html2;
   }
 }
 function pularDia(k){
   const d = $('p_' + k).value;
-  if (!d) { $('msgAg').textContent = 'Escolha a data que não deve rodar.'; $('msgAg').style.color = 'var(--erro)'; return; }
-  if (d < hojeISO()) { $('msgAg').textContent = 'Essa data já passou.'; $('msgAg').style.color = 'var(--erro)'; return; }
+  if (!d) { msgAgenda('Escolha a data que não deve rodar.'); return; }
+  if (d < hojeISO()) { msgAgenda('Essa data já passou.'); return; }
   agenda(k, 'pular', null, {data: d});
 }
 
+// 24/12/2026: aba Rotina 2
+const R2ST = {OK:['ok','OK'], ERRO:['er','erro'], PULADO:['av','pulado'], rodando:['az','rodando'], espera:['ci','na fila'], 'não rodou':['ci','não rodou']};
+const R2SIT = {ok:['ok','tudo certo'], falhas:['av','com falhas'], parou:['er','parou'], rodando:['az','rodando']};
+const r2Tempo = s => s == null ? '' : s < 60 ? s + ' s' : Math.floor(s/60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '');
+const r2Selo = (mapa, k) => { const [c,t] = mapa[k] || ['ci', k]; return `<span class="badge ${c}">${esc(t)}</span>`; };
+function r2Rodar(){
+  tarefa({tipo:'rotina2'}, 'r2Res', 'Rotina 2: atualizar os 5 bancos e os 12 relatórios agora.\n\nDeixe esses arquivos fechados no Excel até terminar. Se algum arquivo do robô não for de hoje, nada é alterado.');
+}
+function desenharRotina2(r){
+  const u = r && r.ultima, roda = !!u && u.situacao === 'rodando';
+  $('r2Btn').disabled = roda; $('r2Btn').textContent = roda ? 'Atualizando…' : 'Atualizar agora';
+  $('r2Dir').innerHTML = u ? r2Selo(R2SIT, u.situacao) : '';
+  if (!u) { $('r2Rel').innerHTML = $('r2Hist').innerHTML = '<div class="vazio">Ainda não rodou.</div>'; return; }
+  const ok = u.passos.filter(p => p.status === 'OK').length;
+  const grupo = (g, nome) => `<div class="passo">${nome}</div>` + u.passos.filter(p => p.grupo === g).map(p =>
+    `<div class="item"><div class="q">${esc(p.nome)}${p.msg ? `<small>${esc(p.msg)}</small>` : ''}</div><small>${r2Tempo(p.seg)}</small>${r2Selo(R2ST, p.status)}</div>`).join('');
+  $('r2Rel').innerHTML = `<div class="vazio">${hora(u.inicio)} · ${esc(u.origem)} · ${ok} de ${u.passos.length} OK${u.seg != null ? ' · ' + r2Tempo(u.seg) : ''}</div>`
+    + (u.motivo ? `<div class="at-err" style="margin-top:10px">${esc(u.motivo)}</div>` : '') + grupo('banco', 'Bancos') + grupo('relatorio', 'Relatórios');
+  $('r2Hist').innerHTML = (r.historico || []).map(h => `<div class="item"><div class="q">${hora(h.inicio)}<small>${esc(h.origem)} · ${h.ok} de ${h.total} OK · ${r2Tempo(h.seg)}${h.motivo ? ' · ' + esc(h.motivo) : ''}</small></div>${r2Selo(R2SIT, h.situacao)}</div>`).join('') || '<div class="vazio">Nenhuma ainda.</div>';
+}
 async function agenda(tarefa, operacao, hora, extra = {}){
   const a = (estado && estado.agendas || {})[tarefa] || {};
   const nDias = extra.dias ? SEMANA.filter(([d]) => extra.dias.includes(d)).map(x => x[1]).join(', ') : '';
@@ -1001,18 +1040,17 @@ async function agenda(tarefa, operacao, hora, extra = {}){
   if (!online) txt += '\n\nATENÇÃO: o PC está offline. O pedido expira em 10 min se ele não voltar.';
   if (!confirm(txt)) return;
   const {error} = await sb.from('comandos').insert({acao: 'agenda', parametros: {tarefa, operacao, hora: hora || null, ...extra}});
-  $('msgAg').textContent = error ? 'Não enviado: ' + error.message : 'Enviado. O PC aplica em até 20 s.';
-  $('msgAg').style.color = error ? 'var(--erro)' : 'var(--ok)';
+  msgAgenda(error ? 'Não enviado: ' + error.message : 'Enviado. O PC aplica em até 20 s.', !error);
   atualizar();
 }
 function mudarHora(k){
   const h = $('h_' + k).value;
-  if (!/^\d\d:\d\d$/.test(h)) { $('msgAg').textContent = 'Escolha um horário.'; return; }
+  if (!/^\d\d:\d\d$/.test(h)) { msgAgenda('Escolha um horário.'); return; }
   document.activeElement && document.activeElement.blur();
   const a = ((estado && estado.agendas) || {})[k] || {};
   if (a.mensal || !a.muda_hora) return agenda(k, 'horario', h);
   const dias = agDias[k] || a.dias || [];
-  if (!dias.length) { $('msgAg').textContent = 'Marque pelo menos um dia (para não rodar nunca, use Desligar).'; $('msgAg').style.color = 'var(--erro)'; return; }
+  if (!dias.length) { msgAgenda('Marque pelo menos um dia (para não rodar nunca, use Desligar).'); return; }
   agenda(k, 'horario', h, {dias});
 }
 
