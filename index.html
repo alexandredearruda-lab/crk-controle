@@ -434,7 +434,7 @@
     <div class="aba" id="aba-rotina2">
       <section class="card">
         <div class="at-cab"><h1>Rotina 2</h1><span class="dir" id="r2Dir"></span></div>
-        <p class="vazio" style="margin:8px 0 0">Atualiza os 5 bancos e depois os 12 relatórios da pasta nova, na ordem certa. Só começa se todos os arquivos do robô forem de hoje e nada estiver aberto no Excel.</p>
+        <p class="vazio" style="margin:8px 0 0">Atualiza os 6 bancos e depois os 12 relatórios da pasta nova, na ordem certa. Só começa se todos os arquivos do robô forem de hoje e nada estiver aberto no Excel.</p>
         <div class="linha" style="max-width:320px"><button class="b-prim" id="r2Btn" onclick="r2Rodar()">Atualizar agora</button></div>
         <div class="res" id="r2Res"></div>
       </section>
@@ -1015,7 +1015,7 @@ const R2SIT = {ok:['ok','tudo certo'], falhas:['av','com falhas'], parou:['er','
 const r2Tempo = s => s == null ? '' : s < 60 ? s + ' s' : Math.floor(s/60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '');
 const r2Selo = (mapa, k) => { const [c,t] = mapa[k] || ['ci', k]; return `<span class="badge ${c}">${esc(t)}</span>`; };
 function r2Rodar(){
-  tarefa({tipo:'rotina2'}, 'r2Res', 'Rotina 2: atualizar os 5 bancos e os 12 relatórios agora.\n\nDeixe esses arquivos fechados no Excel até terminar. Se algum arquivo do robô não for de hoje, nada é alterado.');
+  tarefa({tipo:'rotina2'}, 'r2Res', 'Rotina 2: atualizar os 6 bancos e os 12 relatórios agora.\n\nDeixe esses arquivos fechados no Excel até terminar. Se algum arquivo do robô não for de hoje, nada é alterado.');
 }
 function desenharRotina2(r){
   const u = r && r.ultima, roda = !!u && u.situacao === 'rodando';
